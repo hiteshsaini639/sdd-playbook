@@ -58,6 +58,14 @@ foreground checks; it never hands back while a run of its own is still
 going (029: the full test took about ten minutes, past a 600 s limit, and
 two children handed back mid-run, one with its work uncommitted).
 
+The prompt also says: when the task's change breaks an older feature's
+test that states the old truth (a menu list, a count), the child updates
+the expected value to the new truth, and never narrows the assertion
+(a `slice`, a dropped item) so it no longer checks the whole thing.
+Narrowing turns the test green and blind at once (FruitFitz 018/T10
+sliced two menu tests to their first three entries when it added a
+menu item; the parent had a later task restore them).
+
 ## When the parent stops
 Only for a decision, never for routine progress:
 - a child reports a question the spec does not answer
