@@ -24,7 +24,11 @@ local database, global settings.
   guards itself (below).
 - **Nothing global.** No `gh auth switch`, no global git config, no
   change to the machine's tool versions: they change the other session
-  too.
+  too. When `gh` answers 404 on a repo you can push to, another account
+  is active: give the one command its own token,
+  `GH_TOKEN=$(gh auth token --user <account>) gh run list`, and leave the
+  active account alone. (life-app, 2026-11-22: `gh run list` 404 under
+  another account while checking a deploy.)
 - **Servers it starts, it stops.** A local server this session or its
   children started is stopped as soon as it is no longer needed. One it
   did not start is never stopped: it waits or asks.
