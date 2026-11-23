@@ -54,6 +54,15 @@ the first left behind. Learned when three of one project's tests failed
 this way in one month, each fixed alone (CardiRehab I378, I510, I560). A
 fourth would make it a check (`machine-checks.md`).
 
+The event must also be one the test can see change. Postgres reads
+`pg_stat_activity` once per transaction and keeps that snapshot, so a
+test that polls it for "the other request is now waiting on my lock"
+asks from its own connection outside any transaction, never from the one
+holding the lock: from inside, the first poll's answer is the only one it
+will ever get, and the test passes only where the other request happens
+to arrive first (FruitFitz 018 `RISK_check_races_a_save`: green on the
+workstation, red on CI, 23 Nov).
+
 ## Tests run in one time zone everywhere
 When setting up a repo's test scripts, pin the time zone they run in (`TZ`),
 the same on every workstation and in CI. A page that shows a time in the
