@@ -38,7 +38,14 @@ it first; where it and this file differ, it wins.
      a route a later task adds) goes green with that later task, and is
      named in that task's verify. (FruitFitz 029/T3: four sender tests made
      their message by giving a task, which only T5 made ask; T3 could not
-     pass its verify and stopped for a decision.)
+     pass its verify and stopped for a decision.) The failing-tests task
+     says it too: each test is built only on routes, pages and rows its
+     named task or an earlier one makes, or it moves to the task that
+     makes them. A task that adds a route or a page lists the suite's
+     every-route and every-page tests in its Read. (life-app 009/T5, the
+     lesson's second time: two risk tests T2 wrote on the add and remove
+     routes were given to the edit task; and two older sweep tests broke
+     on its new route and page.)
    - Each task leaves every touched repo's test command runnable.
    - **A name a task gives must be writable where it goes.** A class, a
      file, a key or a test group a task text names is legal in that
