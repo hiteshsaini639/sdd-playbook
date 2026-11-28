@@ -45,6 +45,23 @@ because the lid was closed or nobody touched the keyboard.
   `playbook/machine/install.sh`, from a terminal in the desktop session. It
   asks for sudo once, for the lid rule, and is safe to run again.
 
+## A root step from a session
+`sudo` can't ask for a password inside a Claude session: neither the
+session's own shell nor the owner's `! <command>` has a terminal for it.
+On the laptop's desktop, run it as `pkexec sh -c '…'`: GNOME opens its
+password box on the screen, the owner types the password there, and the
+session carries on. Say before the call that the box will appear. Only
+when there's no desktop (an SSH login), the owner runs the `sudo` line
+in a terminal of his own. (2026-11-28: an Android phone's udev rule
+failed from `!`, then went in through `pkexec`.)
+
+A phone over USB for `adb` needs its maker's rule once per laptop,
+`/etc/udev/rules.d/51-android.rules`, one line a maker:
+`SUBSYSTEM=="usb", ATTR{idVendor}=="2717", MODE="0660", GROUP="plugdev"`
+(`2717` is Xiaomi; `lsusb` shows the maker's id). Without it, `adb
+devices` says "no permissions". A phone whose `lsusb` line says MTP and
+not ADB has USB debugging off, whatever its screen shows.
+
 ## Many sessions on one laptop
 Several projects, ideas and Claude sessions run at once on one screen. Going
 round the terminals to see which one is done wastes the time they save.
