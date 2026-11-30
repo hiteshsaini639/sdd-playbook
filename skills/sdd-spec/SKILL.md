@@ -15,7 +15,12 @@ it first; where it and this file differ, it wins.
    to fix or leave each one.
 3. Create `specs/NNN-<slug>/spec.md` from `specs/_templates/spec.md`.
 4. Interview me: ask the minimum questions needed to fill Goal, user stories,
-   and non-goals. Do not guess.
+   and non-goals. Do not guess. When a question's options rest on how the
+   code works today (a field exists, the data records who or where), read
+   that one fact first, narrowly, or say in the question that it is
+   unchecked. Learned on Healic 001 (30 Nov 2026): two questions assumed
+   records had no title and all carried a clinic; the code showed a `name`
+   field and no clinic, and one answer had to be taken back.
 5. Draft requirements in EARS form, numbered
    (`playbook/practices/ears-requirements.md`). Draft one AC per requirement.
    On a product with more than one surface, at least one AC must be
