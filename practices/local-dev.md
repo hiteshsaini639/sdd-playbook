@@ -15,6 +15,11 @@ The whole product runs on a laptop with one command, the same way every time.
 - **A committed env example** lists every variable with dev values and no real
   secret. Every environment uses **the same variable list with different
   values**. Never branch code by environment name.
+- **A session reads a real env file by its names, never its values**:
+  `sed 's/[:=].*//' .env.local`, then one value it needs with its secret
+  part cut out. A grep on a prefix (`^SQS`) prints the keys beside the
+  setting wanted. Learned surveying Healic's backend (30 Nov 2026), when a
+  grep for the database host printed AWS keys into the session.
 - Prefer failing over guessing on secrets. A missing signing key that falls
   back to a random one "works" and then signs everyone out on every restart.
   Say which variables fail quietly, in the example file.

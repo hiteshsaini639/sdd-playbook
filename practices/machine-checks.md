@@ -31,6 +31,11 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
 - `git/commit-msg` is linked into each repo's git hooks, with the repo's
   role (`sdd.role`) and a single repo's code folders (`sdd.codePaths`) in
   its git config. Git versions neither, so a fresh clone has no check.
+  A repo whose hooks folder sits in its work tree (husky sets
+  `core.hooksPath=.husky`) is left alone and reported: that folder is
+  versioned, so a link there would put one machine's path in the team's
+  repo. Its commit check is off; the guard still runs. Learned setting
+  up Healic's backend (30 Nov 2026), before the link was made.
 - `claude/guard-git.py` is a Claude Code hook in the project's
   `.claude/settings.json`, which is committed. It runs in every session
   started in the project, headless children of the feature loop included.

@@ -32,6 +32,15 @@ link_hook() {  # <repo folder> <role>
   fi
   hooks="$(git -C "$1" rev-parse --path-format=absolute --git-path hooks)"
   target="$hooks/commit-msg"
+  # A hooks folder in the work tree (husky's core.hooksPath=.husky) is
+  # versioned: a link there is one machine's path in the team's repo.
+  case "$hooks/" in
+    "$(git -C "$1" rev-parse --path-format=absolute --git-common-dir)"/*) ;;
+    "$(git -C "$1" rev-parse --show-toplevel)"/*)
+      echo "kept, the repo's own hooks folder in its work tree: $1 ($hooks, core.hooksPath); the playbook's commit check is off there"
+      git -C "$1" config sdd.role "$2"
+      return ;;
+  esac
   mkdir -p "$hooks"
   if [ -L "$target" ] && [ -e "$target" ] && [[ "$(readlink "$target")" == */playbook/hooks/git/commit-msg ]]; then
     say "linked already: $1"
