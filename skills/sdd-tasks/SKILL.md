@@ -47,6 +47,14 @@ it first; where it and this file differ, it wins.
      routes were given to the edit task; and two older sweep tests broke
      on its new route and page.)
    - Each task leaves every touched repo's test command runnable.
+   - **A plan decision that adds a branch gets a test**, in the task
+     that builds it, named for the AC or Risk the branch serves, even
+     when no AC names the branch itself. Untested, a branch rests on what
+     the framework is believed to do. (CardiRehab 067, 1 Dec 2026: D12
+     reset a failed video answer "when it has a content type", but Spring
+     7 clears the type before the error handler runs, so the branch never
+     ran and the 500 went out with the video's length. Nothing tested it
+     until the drift audit.)
    - **A name a task gives must be writable where it goes.** A class, a
      file, a key or a test group a task text names is legal in that
      language and follows the surface's own naming rule, which the task

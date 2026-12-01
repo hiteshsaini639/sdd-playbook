@@ -73,6 +73,14 @@ building such a job:
   by hand all go through one script that renders records as lines. Every
   line after a record's first is indented, so none can pass for a new
   record, and control characters are shown, never sent to a terminal.
+- **A field is read at its place.** The job takes a start, a version or a
+  kind from a record's own logger and the start of its text, on its
+  first line, never from words found anywhere in a line. A record's text
+  can quote a caller's value (a refused header, a bad parameter), and
+  that value can hold any words, with no line break needed. (CardiRehab
+  067's security review, 1 Dec 2026: an `Accept` header quoted in a 406
+  warning added a false start and version to the digest, after the
+  records had closed the line-break path.)
 - **What is not a record is named as such**, never read as one. Output
   that does not come from the logger, such as the runtime's own lines, is
   listed apart, and its alert's subject holds none of its text.
