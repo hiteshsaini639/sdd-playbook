@@ -12,8 +12,28 @@ gives it one.
 
 | Machine | How to tell it | Checks | Loops at once |
 |---|---|---|---|
-| The laptop you carry | `hostname` is `lenovo` (22 cores, 30 GB) | No load limit (the owner, 2026-11-20): full priority, no `nice`; a test runner with its own worker count; the slow checks side by side once the cheap ones pass; a build with no memory check and no heap cap | No limit for load; only what their checkouts would share (`feature-loop.md` → Machine limits) |
+| The laptop you carry | `hostname` is `lenovo` (22 cores, 30 GB) | No load limit (the owner, 2026-11-20): full priority, no `nice`; the slow checks side by side once the cheap ones pass; a build with no heap cap. **Memory is its limit, not load:** a test runner capped to what free memory holds, `free -g` first (below) | No limit for load; only what their checkouts would share (`feature-loop.md` → Machine limits) |
 | Any other | not listed | The strictest: `nice -n 19`, one heavy command at a time, `free -m` before a full check or a build, a build's heap capped | One |
+
+### Memory and network on the laptop
+- **Before a test run, or a commit whose hook runs tests: cap the workers
+  to what free memory holds.** A Jest worker takes about 1 GB, and the
+  owner's apps hold 12 to 20 GB, so 4 workers, not one per core. A hook
+  that sets no cap of its own runs with a preload that makes Node report 5
+  CPUs (so Jest starts 4), never with `--no-verify`:
+  `NODE_OPTIONS="--require cap-cpus.js" git commit …`, where `cap-cpus.js`
+  is `const os=require('os'),c=os.cpus;os.cpus=()=>c().slice(0,5);`.
+  Learned at Healic 001/T1 (2026-12-01): a husky hook's uncapped
+  `jest --onlyChanged` started 21 workers, filled RAM and swap, and the
+  kernel killed one of the owner's Chrome tabs, a python3 and two workers;
+  the hook then hung on its lost worker.
+- **On the owner's Jio Wi-Fi the laptop has no IPv4 route.** Hosts with
+  IPv4 only (github.com, nrces.in, packages.fhir.org, tx.fhir.org) time
+  out. Reach one through the ISP's NAT64:
+  `curl --resolve <host>:443:[64:ff9b::<its IPv4 in hex>] https://<host>/…`.
+  A tool that cannot (Node's `fetch`) fails there: fill its cache by hand
+  and check each file's sha256. Learned at Healic 001/T10 (2026-12-01),
+  fetching the FHIR validator and its packages.
 
 ## The laptop keeps working shut, on charger
 A long run (a feature loop, a full test suite, a big copy) must not stop
