@@ -34,6 +34,13 @@ gives it one.
   A tool that cannot (Node's `fetch`) fails there: fill its cache by hand
   and check each file's sha256. Learned at Healic 001/T10 (2026-12-01),
   fetching the FHIR validator and its packages.
+- **Bitbucket's SSH host is `ssh.bitbucket.org`** (Bitbucket moved it off
+  `bitbucket.org`, which refuses SSH now). The `bitbucket.org-hitesh` alias
+  in `~/.ssh/config` points there, and a session can fetch and push with
+  `GIT_SSH_COMMAND="ssh -o BatchMode=yes"`. When git answers "Could not
+  read from remote repository", read the whole error first: its first
+  lines named the move, while a session on 30 Nov blamed the SSH agent and
+  its handoff passed that on. Learned at Healic 001/T1 (2026-12-01).
 
 ## The laptop keeps working shut, on charger
 A long run (a feature loop, a full test suite, a big copy) must not stop
