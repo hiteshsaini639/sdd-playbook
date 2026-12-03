@@ -72,6 +72,18 @@ the whole feature has been built against it. Learned when FruitFitz 034's
 feature loop ran green in Asia/Kolkata and its pull request failed in UTC on a
 sign-off date (#50, I87, 27 Nov).
 
+## Scripts are tested on the server's tools
+When a test image or container runs scripts that will run on a server, give
+it the server's version of every tool those scripts call, not only of the one
+known to differ. A base image brings its own release's tools, and a newer
+release of the same tool can behave differently. Write the server's OS release
+and tool versions where the deploy is described, and have the image's build
+fail when a version is not the server's. Learned when CardiRehab 067's journal
+reader passed every test on the image's jq 1.7 and read nothing on preprod's
+jq 1.6. There, a `try` catches the `break` that `first(...)` stops with, so an
+answer meant to come once came once per entry. The image already pinned rclone
+to the server's version, but took jq from its base (067/T10a, 3 Dec).
+
 ## A form test saves the way a person does
 When testing a form whose boxes check what was typed only once they are left
 (on blur), also save without leaving the box: type, then press Enter in it, or
