@@ -25,6 +25,15 @@ change (`single-source-of-truth.md`).
 Checks run cheapest first, at the priority and pace the machine's row
 allows (`feature-loop.md` → Machine limits).
 
+## A change to how classes are wired boots the app once
+Unit tests build a class with its dependencies mocked, so they never resolve
+the app's real dependency graph. A task that adds or changes a constructor
+dependency, or a module import, is verified by starting the app once, where
+the start touches nothing shared (a local database), and its task's `Verify:`
+names that start. Learned at Healic 001 (2026-12-04): T12 added a service to
+a builder's constructor without the `forwardRef` its circular module needed.
+Every unit test was green, and the first real start failed in the sandbox run.
+
 ## Known red
 A check that is red on `main` for a reason outside the task (missing local
 infrastructure, a known bug) is listed under **Checks → Known red**, with its
