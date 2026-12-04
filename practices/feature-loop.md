@@ -132,7 +132,12 @@ session started there, or review `git diff origin/main...HEAD` in that
 worktree by the skill's method (FruitFitz 029/T13: `/security-review`
 read the main folder's empty diff, and the review was done by hand). A finding is sorted like anything a child left: made by this
 feature, it is fixed in the feature, by a fix task the parent adds; there
-before, it is an issue (`issue-log.md`). A finding the parent judges wrong
+before, it is an issue (`issue-log.md`). A fix task changes only what its
+ACs state. Behaviour that its text adds with no AC has no test and is not
+checked against the spec: give it an AC or leave it to an issue. Learned
+at Healic 001/T15: the task's text, not an AC, said a failure notice
+should name "the statuses known by then". The child did, and a failed
+push was then reported `OK`. A finding the parent judges wrong
 goes in the report with the reason, never silently dropped.
 
 **What to understand.** The owner approves every spec and plan and answers
