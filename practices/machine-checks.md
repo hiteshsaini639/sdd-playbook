@@ -14,7 +14,7 @@ and the drift audit (`feature-loop.md` → After the last task).
 |---|---|
 | A commit subject is `type(scope): message` or `type: message` | `commit-msg`, every repo |
 | A commit that changes product code names its task (`012/T4`) | `commit-msg`, product repos and a single repo's code folders |
-| A tick records a sha on its task's `Shas:` line, or `none (<why no commit>)` | `commit-msg`, the spec repo |
+| A tick records a sha on its task's `Shas:` line, or `none (<why no commit>)`, and no placeholder beside it (`SPECSHA`, `<sha>`, `TODO`: Healic 002/T1 ticked `backend 1a4d54ef; spec repo SPECSHA`, and the one real sha let it pass) | `commit-msg`, the spec repo |
 | No sweeping stage (`git add -A`, `git commit -a`), no `--no-verify` | the Claude Code guard |
 | A constitution rule code can break (an enum stored by ordinal, a client list restating the server's) | a test or lint in that product repo, under its **Checks** |
 | Nothing merges into `main` with a red check | the host's branch protection |

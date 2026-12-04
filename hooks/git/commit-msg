@@ -27,6 +27,7 @@ TASK_LINE = re.compile(r'^- \[( |x|X)\] \*\*(T\d+[a-z]?)\b')
 FIELD = re.compile(r'^\s+[A-Z][A-Za-z ]*(\([^)]*\))?:')
 SHA = re.compile(r'\b[0-9a-f]{7,40}\b')
 NO_CODE = re.compile(r'^\s*none\b\W*\w')    # `Shas: none (DNS, no repo)`
+PLACEHOLDER = re.compile(r'<[^>]*>|\b[A-Z_]*SHA[A-Z_]*\b|\b(TODO|TBD|FIXME|XXX+)\b')
 
 
 def git(*args):
@@ -93,6 +94,9 @@ def tick_problems(rev, feature, ids):
         elif not SHA.search(task['shas']) and not NO_CODE.match(task['shas']):
             out.append(f'{t} has no sha on its `Shas:` line in {path}, nor '
                        '`none (<why no commit>)`: a ticked task with no sha is an unverifiable claim')
+        elif not NO_CODE.match(task['shas']) and PLACEHOLDER.search(task['shas']):
+            out.append(f'{t} has a placeholder on its `Shas:` line in {path} '
+                       f'(`{PLACEHOLDER.search(task["shas"]).group(0)}`): write the real sha')
     return out
 
 
