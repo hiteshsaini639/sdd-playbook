@@ -115,6 +115,17 @@ stopped its second full run, handed back uncommitted, and left an
 `until [ -f …exit ]; do sleep 10; done` loop waiting on a file nothing
 would write. The parent ran the full check and committed for it.
 
+**A child can also stall without a word.** When its API calls fail, a
+subagent stops mid-task and no notice ever comes: silence looks the same
+as work. With each spawn the parent arms a watchdog, a background check
+that ends when the child's transcript has not grown for 15 minutes (or
+after a cap), so a stall wakes the parent. It then checks the repos for
+the child's work, reads the transcript's last entries, and resumes the
+child on its own transcript with a message (a subagent) or `--resume` (a
+headless child), saying what it had done. Learned at Healic 002/T6: the
+child stopped 13 minutes in, while reading, and was found 7.5 hours later
+when the owner said "go on".
+
 ## After the last task
 **One review.** The drift audit holds the code to the spec, so a defect
 the spec never imagined passes it: an endpoint that answers anyone, a
