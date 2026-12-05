@@ -42,5 +42,12 @@ it first; where it and this file differ, it wins.
    misspellings and orphans. "I'll work it out later" is not a mapping.
 8. Ambiguity test: re-read the spec as an engineer who has never seen this
    platform. List every question you would need answered before implementing.
-   Put them under Open questions. Stop and show me.
+   Put them under Open questions. A question that sets, drops or changes a
+   field of a format someone else defines (FHIR, an invoice schema, a
+   partner's API) carries that format's rules for the field beside its
+   options (required, invariants, profile), checked against its
+   validator where the project has one, so no answer breaks them. (Healic
+   002: the owner chose no end time for a booked follow-up, FHIR's app-2
+   and app-3 refused it, and the answer was changed mid-build at T7.)
+   Stop and show me.
 9. Do NOT write plan.md, tasks.md, or any code. Spec only.
