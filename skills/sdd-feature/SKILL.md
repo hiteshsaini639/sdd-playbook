@@ -37,7 +37,8 @@ For each unchecked task:
    stop-or-skip judgement in the task text, audits (`/sdd-drift` is always
    Opus). When unsure, Opus.
 2. **Spawn** a fresh `general-purpose` agent with that `model`, using the
-   prompt template below. Wait for its notification. Never run two at once,
+   prompt template below. Arm a watchdog on its transcript (feature loop →
+   A child can also stall without a word), then wait for its notification. Never run two at once,
    but as "Other accounts, and two at once" below allows.
 3. **Check** the result instead of trusting it: the product-repo commit
    exists on the feature branch, the box in `tasks.md` is ticked, and `Shas:`
