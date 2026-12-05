@@ -121,7 +121,10 @@ or a watch mode unless the task's Verify line names it.
 Every check tier the project asks before a tick, in each repo you touch,
 even where the task's Verify names fewer. The tick needs one whole full
 run green on the tree you commit: if you change anything after a full
-run, even one line of a test, run the full again.
+run, even one line of a test, run the full again. Before that full run,
+stage what you will commit and note `git write-tree`; after the commit,
+report it beside `git rev-parse HEAD^{tree}`. They must be equal (a hook
+that reformats is the one reason they may not be: say so).
 Leave "manual:" verify steps to the user and say so in your report.
 
 Before you report, clean what your own change leaves behind: a reference

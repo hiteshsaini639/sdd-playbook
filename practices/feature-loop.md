@@ -51,7 +51,9 @@ counts is one on the tree committed: a fix after it, even one line of a
 test, means another full run (CardiRehab 064/T2 and T6a each fixed a
 test after their full run and ticked on the earlier run; the parent ran
 it after both times; the line is in the skill's child template since
-064). A test run longer than
+064). It came back at Healic 002/T8 with the line in the prompt, so it
+is now a check: the child reports the tree its full run tested and the
+tree it committed, and the parent compares them. A test run longer than
 the tool's foreground limit runs in the background with its output to a
 file, and the child waits on its process id (`kill -0 <pid>`) in short
 foreground checks; it never hands back while a run of its own is still
