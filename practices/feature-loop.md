@@ -119,7 +119,9 @@ would write. The parent ran the full check and committed for it.
 subagent stops mid-task and no notice ever comes: silence looks the same
 as work. With each spawn the parent arms a watchdog, a background check
 that ends when the child's transcript has not grown for 15 minutes (or
-after a cap), so a stall wakes the parent. It then checks the repos for
+after a cap), so a stall wakes the parent. The silence counts from when
+the watchdog is armed, not from the transcript's last write: a child
+resumed after a pause would otherwise be flagged at once (002/T8). It then checks the repos for
 the child's work, reads the transcript's last entries, and resumes the
 child on its own transcript with a message (a subagent) or `--resume` (a
 headless child), saying what it had done. Learned at Healic 002/T6: the
