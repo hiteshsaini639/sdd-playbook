@@ -15,6 +15,12 @@ tell me which.
 2. Only now open source files — and only the ones the maps point you at. If
    the map is thin or wrong for what you need, fix the map: that correction is
    part of this feature's work, not a detour.
+   Before a decision rests on what a stored field means (a time is UTC, a
+   status is final, an amount includes tax), read the line that writes it,
+   not only its type. (Healic 003, 2026-12-06: the plan took a stay's
+   discharge time as a UTC instant from its `Date` type; the code wrote the
+   save's IST clock labelled as UTC, and the title and the Encounter were
+   decided again while the tasks were written.)
 3. Create `plan.md` from `specs/_templates/plan.md`.
 4. Every data-model field, enum member, decision, and module must cite an
    R-number. If you cannot cite one, either the spec is missing a requirement
