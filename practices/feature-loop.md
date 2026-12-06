@@ -64,6 +64,11 @@ backend test > log &`, or `(cd backend && npm test) > log &`): in
 `cd backend && npm test &` the `&` takes the `cd` with it, so the next
 command runs in the old folder (Healic 003/T3: the NRCES check ran from
 the spec repo and failed on a missing `package.json`).
+A server started in the background is stopped by its own pid, the one
+listening on its port (`ss -ltnp`) or the one its start-up line prints;
+`$!` is the pid of the shell or wrapper that launched it, and killing that
+leaves the server running (Healic 003/T9: the app ran a minute longer
+against the database after `kill $!`).
 
 The prompt also says: when the task's change breaks an older feature's
 test that states the old truth (a menu list, a count), the child updates
