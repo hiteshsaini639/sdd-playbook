@@ -73,6 +73,14 @@ The practice: `playbook/practices/feature-loop.md` → After the last task.
    branch: `/code-review` at the level the additions name (`low` if
    none), and `/security-review` too when `plan.md` → Security review
    says yes. Never `max` or `ultra` unless the owner asks.
+   A review skill reads the diff of the folder this session started in,
+   which is the spec repo, not the product repo. So give `/code-review` the product
+   repo and the feature's range (`<base>..<head>`) as its target, and run
+   the security review as a subagent with that repo, that range and the
+   plan's security questions: `/security-review` diffs `origin/HEAD...`
+   here, and a spec repo with no remote fails it outright. (FruitFitz
+   029/T13 read an empty diff; Healic 003 failed on `origin/HEAD`, after
+   the practice already said so.)
 2. **Sort the findings** as loop step 6 sorts a report: this feature's
    become a fix task you add to `tasks.md` and run like any other; older
    ones are filed as issues. One you judge wrong goes in the report with
