@@ -58,7 +58,12 @@ the tool's foreground limit runs in the background with its output to a
 file, and the child waits on its process id (`kill -0 <pid>`) in short
 foreground checks; it never hands back while a run of its own is still
 going (029: the full test took about ten minutes, past a 600 s limit, and
-two children handed back mid-run, one with its work uncommitted).
+two children handed back mid-run, one with its work uncommitted). A
+background run names its folder in the command itself (`npm --prefix
+backend test > log &`, or `(cd backend && npm test) > log &`): in
+`cd backend && npm test &` the `&` takes the `cd` with it, so the next
+command runs in the old folder (Healic 003/T3: the NRCES check ran from
+the spec repo and failed on a missing `package.json`).
 
 The prompt also says: when the task's change breaks an older feature's
 test that states the old truth (a menu list, a count), the child updates
