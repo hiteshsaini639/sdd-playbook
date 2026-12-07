@@ -104,6 +104,20 @@ release is not at fault, and the host is the issue. Learned when a 60 s
 freeze right after a web deploy looked like the nginx reload's fault
 (CardiRehab I562).
 
+## Known vulnerabilities in what ships
+Tests prove the code does what it should; they say nothing of the
+libraries under it. At each release, list what ships (a Software Bill of
+Materials: each surface's resolved dependencies, without test and build
+tools) and read every component against OSV (osv.dev; only names and
+versions are sent). Each high or critical finding is an issue before the
+release goes: bumped, or judged out of reach with the reason written.
+Between releases, read it on a schedule, since a library already deployed
+can be found vulnerable any day. (CardiRehab, 7 Dec 2026: about sixty
+features and a dozen production releases had shipped with no such reading;
+the first, made for a regulator's file, found four critical findings in
+the backend's embedded Tomcat and twelve high in web's HTTP client, all of
+them already on production.)
+
 ## Identities for tests
 Tests never create users by hand and never go looking for a token. The test
 sources provide one fixture that:
