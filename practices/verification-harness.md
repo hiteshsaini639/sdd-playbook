@@ -112,11 +112,13 @@ tools) and read every component against OSV (osv.dev; only names and
 versions are sent). Each high or critical finding is an issue before the
 release goes: bumped, or judged out of reach with the reason written.
 Between releases, read it on a schedule, since a library already deployed
-can be found vulnerable any day. (CardiRehab, 7 Dec 2026: about sixty
-features and a dozen production releases had shipped with no such reading;
-the first, made for a regulator's file, found four critical findings in
-the backend's embedded Tomcat and twelve high in web's HTTP client, all of
-them already on production.)
+can be found vulnerable any day. A count a tool prints is not a reading:
+file it with each finding judged, or it sits. (CardiRehab, 7 Dec 2026: web's
+`npm install` had printed "108 vulnerabilities" in October, filed at S3
+unread (I345); about sixty features and a dozen production releases later
+the first reading, made for a regulator's file, found four critical
+findings in the backend's embedded Tomcat and twelve high in web's HTTP
+client, all of them already on production.)
 
 ## Identities for tests
 Tests never create users by hand and never go looking for a token. The test
