@@ -41,7 +41,9 @@ The prompt also says how to wait: a long command runs in the foreground,
 with a generous timeout and its output to a file, never behind a loop over
 `pgrep -f` or `pkill -f`, whose pattern matches the loop's own shell, so it
 never ends. Before reporting, the child stops every background shell it
-started and says so.
+started and says so. The skill's child template carries these lines
+(CardiRehab 065's review fixes, 2026-12-07: this paragraph said so, the
+template did not, and a child handed back with two such loops running).
 
 The prompt names every check tier the project asks for before a tick
 (fast, test, full), even when the task's own verify line names fewer: a

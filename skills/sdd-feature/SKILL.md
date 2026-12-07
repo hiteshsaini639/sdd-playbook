@@ -121,6 +121,11 @@ Every check tier the project asks before a tick, in each repo you touch,
 even where the task's Verify names fewer. The tick needs one whole full
 run green on the tree you commit: if you change anything after a full
 run, even one line of a test, run the full again.
+A run longer than the tool's foreground limit goes in the background with
+its output to a file, and you wait on its process id (`kill -0 <pid>`) in
+short foreground checks. Never wait behind a loop over `pgrep -f` or
+`pkill -f`: its pattern matches the loop's own shell, so it never ends.
+Before you report, stop every background shell you started, and say so.
 Leave "manual:" verify steps to the user and say so in your report.
 
 Before you report, clean what your own change leaves behind: a reference
