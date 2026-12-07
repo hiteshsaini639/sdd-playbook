@@ -40,5 +40,13 @@ tell me which.
    One affecting any future project belongs in `playbook/decisions/`.
 8. Any new dependency needs a one-line justification, as the constitution
    (`CLAUDE.md`) asks.
-9. List risks; mark which need a `RISK_` test.
+9. List risks; mark which need a `RISK_` test. Data sent to a reader
+   someone else builds (a partner's parser, a national app) follows the
+   standard's own example in shape. An element the example lacks, even one
+   the format's validator accepts, is a risk the plan names, checked
+   against that reader itself before the feature is done. (Healic 003, 7
+   Dec 2026: a care plan with a dietary-advice activity passed the NRCES
+   validator with zero errors; the ABDM PHR app's parser assumed every
+   activity names an outcome, as NRCES's example does, and showed a blank
+   page. Only the sandbox run found it, after the review.)
 10. Stop and show me. Do not write tasks or code.
