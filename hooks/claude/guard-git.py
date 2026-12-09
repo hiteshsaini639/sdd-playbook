@@ -6,6 +6,13 @@
 #   git add -A, --all, -u, --update, or `.` `:/` `*`   sweeps up work that is
 #   git commit -a, --all                               not this task's
 #   --no-verify on any git command, git commit -n      skips the commit-msg check
+#
+# It also refuses one command that is not git's: a wait loop (`while`,
+# `until`) over `pgrep -f` or `pkill -f`. Its pattern is in the loop's own
+# shell's command line, so it always matches and the loop never ends.
+# (CardiRehab: children left such loops running on 7 Dec 2026; the rule went
+# into the feature loop's child prompt; 068/T6's child wrote one again on
+# 9 Dec, so it became this check, machine-checks.md → A rule broken twice.)
 import json
 import re
 import shlex
@@ -98,6 +105,37 @@ def refusals(sub, args):
     return out
 
 
+HEREDOC = re.compile(r'<<-?\s*([\'"]?)([A-Za-z_][A-Za-z0-9_]*)\1')
+SINGLE_QUOTED = re.compile(r"'[^']*'")
+SELF_MATCHING_LOOP = re.compile(
+    r'\b(while|until)\b.*?\b(pgrep|pkill)\s+(-[A-Za-z]*f[A-Za-z]*\b|--full\b).*?\bdone\b', re.S)
+
+
+def code_only(command):
+    """The command without what a shell never runs: heredoc bodies and
+    single-quoted text (a doc or a script being written, a commit message)."""
+    lines, out, end = command.split('\n'), [], None
+    for line in lines:
+        if end is not None:
+            if line.strip() == end:
+                end = None
+            continue
+        m = HEREDOC.search(line)
+        if m:
+            end = m.group(2)
+        out.append(line)
+    return SINGLE_QUOTED.sub("''", '\n'.join(out))
+
+
+def wait_loop_refusals(command):
+    if SELF_MATCHING_LOOP.search(code_only(command)):
+        return ['a wait loop over `pgrep -f` or `pkill -f` matches its own shell, whose command '
+                'line holds the pattern, so it never ends. Wait on the process id instead: '
+                '`kill -0 <pid>` in short foreground checks (or the harness\'s own wait for a '
+                'background task), as the feature loop\'s child prompt says']
+    return []
+
+
 def main():
     try:
         event = json.load(sys.stdin)
@@ -106,14 +144,13 @@ def main():
     if event.get('tool_name') != 'Bash':
         return 0
     command = (event.get('tool_input') or {}).get('command') or ''
-    if 'git' not in command:
-        return 0
-    found = []
-    for sub, args in git_commands(all_tokens(command)):
-        found += refusals(sub, args)
+    found = wait_loop_refusals(command)
+    if 'git' in command:
+        for sub, args in git_commands(all_tokens(command)):
+            found += refusals(sub, args)
     if not found:
         return 0
-    print('Refused by the playbook\'s git guard (playbook/practices/machine-checks.md):',
+    print('Refused by the playbook\'s Bash guard (playbook/practices/machine-checks.md):',
           file=sys.stderr)
     for f in dict.fromkeys(found):
         print(f'  - {f}', file=sys.stderr)

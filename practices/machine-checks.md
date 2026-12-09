@@ -16,6 +16,7 @@ and the drift audit (`feature-loop.md` → After the last task).
 | A commit that changes product code names its task (`012/T4`) | `commit-msg`, product repos and a single repo's code folders |
 | A tick records a sha on its task's `Shas:` line, or `none (<why no commit>)` | `commit-msg`, the spec repo |
 | No sweeping stage (`git add -A`, `git commit -a`), no `--no-verify` | the Claude Code guard |
+| No wait loop (`while`, `until`) over `pgrep -f` or `pkill -f`: it matches its own shell and never ends | the Claude Code guard, which skips heredoc bodies and single-quoted text, so a doc or a message that names the rule passes (CardiRehab 068/T6, 2026-12-09: broken again after the child prompt said it; its first version refused the commit that documented it) |
 | A constitution rule code can break (an enum stored by ordinal, a client list restating the server's) | a test or lint in that product repo, under its **Checks** |
 | Nothing merges into `main` with a red check | the host's branch protection |
 
@@ -36,7 +37,8 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   versioned, so a link there would put one machine's path in the team's
   repo. Its commit check is off; the guard still runs. Learned setting
   up Healic's backend (30 Nov 2026), before the link was made.
-- `claude/guard-git.py` is a Claude Code hook in the project's
+- `claude/guard-git.py` (the Bash guard: git's rules, and the wait loop
+  above) is a Claude Code hook in the project's
   `.claude/settings.json`, which is committed. It runs in every session
   started in the project, headless children of the feature loop included.
 - A **session start** beside it in `.claude/settings.json` fetches

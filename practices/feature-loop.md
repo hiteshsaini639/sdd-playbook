@@ -44,6 +44,9 @@ never ends. Before reporting, the child stops every background shell it
 started and says so. The skill's child template carries these lines
 (CardiRehab 065's review fixes, 2026-12-07: this paragraph said so, the
 template did not, and a child handed back with two such loops running).
+The template saying so was not enough: on 2026-12-09 CardiRehab 068/T6's
+child wrote one again, so the playbook's Bash guard now refuses such a
+loop before it runs (`machine-checks.md`).
 
 The prompt names every check tier the project asks for before a tick
 (fast, test, full), even when the task's own verify line names fewer: a
