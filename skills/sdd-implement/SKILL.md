@@ -45,7 +45,11 @@ Read it first; where it and this file differ, it wins.
    Then in this repo: tick the checkbox, record one sha per repo on the
    task's `Shas:` line, and commit `tasks(NNN): tick Tn`.
    The shas are the only link between this spec and the code satisfying it.
-   A ticked task with no shas is an unverifiable claim.
+   A ticked task with no shas is an unverifiable claim. Take each sha from
+   `git rev-parse HEAD` in that repo, never from memory, and check it with
+   `git cat-file -t <sha>` (it says `commit`) before the tick's commit.
+   (Healic 004/T6, 9 Dec 2026: a child typed a 40-character sha that did
+   not exist, and caught it only by chance.)
 8. Do not start the next task.
 
 Repo owners and the `gh` account to use are in `CLAUDE.md`'s table of
