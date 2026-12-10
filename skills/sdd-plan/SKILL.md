@@ -21,6 +21,12 @@ tell me which.
    discharge time as a UTC instant from its `Date` type; the code wrote the
    save's IST clock labelled as UTC, and the title and the Encounter were
    decided again while the tasks were written.)
+   Before a check on what a client sends, read the line in that client
+   that fills each field the check reads, not only the request's shape.
+   (Healic 004, 2026-12-10: the plan checked that a link's clinic is its
+   appointment's; web fills that field from the clinic chosen in its
+   header, not the appointment's, and only the drift audit found that
+   staff viewing another clinic's visits would be refused, `I37`.)
 3. Create `plan.md` from `specs/_templates/plan.md`.
 4. Every data-model field, enum member, decision, and module must cite an
    R-number. If you cannot cite one, either the spec is missing a requirement
