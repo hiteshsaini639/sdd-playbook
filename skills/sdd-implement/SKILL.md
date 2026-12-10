@@ -39,6 +39,12 @@ Read it first; where it and this file differ, it wins.
    read its totals and failures (`grep` for the runner's summary and
    failure lines); open more of the log only for a failure you are
    fixing. Show me the totals and any failure.
+   To run a test against the code as it was (proving it red), set your
+   change aside with a temporary commit or a copy of the files, never
+   `git stash`: every checkout and worktree of a repo shares one stash
+   stack, and another session's `pop` can take your change or you
+   theirs. (Healic 004/T11, 10 Dec 2026: a child stashed its fix in a
+   worktree, on top of the owner's five stashes from other branches.)
 6. If red: show the failure and stop. Do not "fix forward" into the next task.
 7. If green, commit in each product repo the task touched:
    `<type>(NNN/Tn): <msg> [<ids>]`
