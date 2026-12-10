@@ -34,6 +34,17 @@ names that start. Learned at Healic 001 (2026-12-04): T12 added a service to
 a builder's constructor without the `forwardRef` its circular module needed.
 Every unit test was green, and the first real start failed in the sandbox run.
 
+A local database is not enough to make a start touch nothing shared. The
+app may also listen on message queues, or reach mail, storage or a partner,
+through settings in the same env file. Before the first boot, find each
+outside service the app starts with and switch it off for the run by an
+environment variable (the env file does not override one already set);
+while the app runs, list its connections (`ss -tnp`) and stop it at once if
+any goes beyond the machine. Learned at Healic 004/T8 (2026-12-10): a boot
+against the laptop's MongoDB also listened for about 20 seconds on 13
+shared dev SQS queues, through `.env.local`; it took no message, and earlier
+boots had done the same unseen.
+
 ## Known red
 A check that is red on `main` for a reason outside the task (missing local
 infrastructure, a known bug) is listed under **Checks → Known red**, with its
