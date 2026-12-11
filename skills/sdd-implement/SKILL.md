@@ -49,7 +49,10 @@ Read it first; where it and this file differ, it wins.
 7. If green, commit in each product repo the task touched:
    `<type>(NNN/Tn): <msg> [<ids>]`
    Then in this repo: tick the checkbox, record one sha per repo on the
-   task's `Shas:` line, and commit `tasks(NNN): tick Tn`.
+   task's `Shas:` line, update the `map/<surface>.md` rows your change
+   moved (where the project keeps maps), and commit them together as
+   `tasks(NNN): tick Tn`. (Healic 004/T5 and 005/T4: two children ticked
+   without the map, and the parent wrote it after.)
    The shas are the only link between this spec and the code satisfying it.
    A ticked task with no shas is an unverifiable claim. Take each sha from
    `git rev-parse HEAD` in that repo, never from memory, and check it with
