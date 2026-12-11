@@ -45,7 +45,13 @@ it first; where it and this file differ, it wins.
      every-route and every-page tests in its Read. (life-app 009/T5, the
      lesson's second time: two risk tests T2 wrote on the add and remove
      routes were given to the edit task; and two older sweep tests broke
-     on its new route and page.)
+     on its new route and page.) Trace each green test's path through
+     the code for a gate that needs a later task's piece (a registry that
+     refuses an unknown type, a flag, a lookup table): the earlier task
+     registers a stub of that piece. (Healic 005, the lesson's third
+     time: linking a day was due in T6, but creating its care context
+     refuses a type with no builder, which T9 made; the map said so, and
+     only T2's trial run of the answer found it.)
    - Each task leaves every touched repo's test command runnable.
    - **A name a task gives must be writable where it goes.** A class, a
      file, a key or a test group a task text names is legal in that
