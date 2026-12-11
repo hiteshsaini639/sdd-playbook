@@ -12,7 +12,13 @@ it first; where it and this file differ, it wins.
    - T1 is the enum/schema change if there is one. T2 is the failing AC tests.
      **Its text asks that each test be red for the missing feature alone:**
      the agent passes a hand-written sample of the markup or answer the plan
-     names through the test's own helpers once, and sees it pass; a test of
+     names through the test's own helpers once, and sees it pass; a fake
+     of a repository or service method answers in that method's own
+     return type, built as the real one builds it (a field it drops is
+     dropped), so no test passes on data production never has (Healic
+     005/T7: T2's fake `getById` returned the whole record, the real one
+     drops the clinic and creator the edit hook needed; only T7's compile
+     error found it); a test of
      where something sits bounds it on both sides (after this heading and
      before the next one), not on one. (Life-app 008, 22 Nov 2026: a text
      helper read every tag as a space, so no correct markup could meet the
