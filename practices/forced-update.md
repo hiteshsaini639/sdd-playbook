@@ -38,6 +38,19 @@ Write it down once, in the app's repo:
 If the minimum is raised before the stores offer the build, users are told
 to update to a version they cannot get yet.
 
+The stores do not move together. A build whose review needs the new
+server (it calls what only the new server answers) goes to its store
+after step 3, so that store's previous build meets the new server for
+days, and its minimum cannot be raised until the new build is offered.
+A plan that changes a call so the previous build is refused ("the
+minimum is raised with the release") checks that premise for each store:
+where it fails, the server keeps accepting the previous build's call
+until that store's minimum is raised, and an issue undoes the shim then.
+(CardiRehab, 11 Dec 2026: 064 made a push registration's zone required on
+that premise; iOS 3.1.0 goes to Apple after the release, so every iPhone
+on 3.0.0 that signed up or reset its password would have had no pushes.
+Caught by a read before the release, not by the plan.)
+
 ## Prove it on a phone
 Before raising the minimum on production, raise it on the test environment
 first. Check that an old build is told to update and cannot get past the
