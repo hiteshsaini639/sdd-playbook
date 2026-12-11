@@ -51,7 +51,12 @@ it first; where it and this file differ, it wins.
      registers a stub of that piece. (Healic 005, the lesson's third
      time: linking a day was due in T6, but creating its care context
      refuses a type with no builder, which T9 made; the map said so, and
-     only T2's trial run of the answer found it.)
+     only T2's trial run of the answer found it.) The task that registers
+     the stub lists in its Read the suite's every-type checks and the
+     tests that use that type as the one not registered: both break on
+     it. (Healic 005/T6: the NRCES check wanted a validated bundle for
+     every registered type, and three older tests used WellnessRecord as
+     "the type with no builder"; T6 stopped on the first.)
    - Each task leaves every touched repo's test command runnable.
    - **A name a task gives must be writable where it goes.** A class, a
      file, a key or a test group a task text names is legal in that
