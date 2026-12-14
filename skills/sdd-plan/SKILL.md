@@ -27,6 +27,12 @@ tell me which.
    appointment's; web fills that field from the clinic chosen in its
    header, not the appointment's, and only the drift audit found that
    staff viewing another clinic's visits would be refused, `I37`.)
+   When the client is not in the repos you can read (a mobile app, a
+   partner), a plan that relies on it sending something looks for that
+   something in the stored data first, and says what it found.
+   (Healic 002, found 2026-12-14: the plan had the doctor app upload each
+   e-prescription's PDF after publishing; almost no stored e-prescription
+   had a file, so no PDF ever reached ABDM, `I53`.)
 3. Create `plan.md` from `specs/_templates/plan.md`.
 4. Every data-model field, enum member, decision, and module must cite an
    R-number. If you cannot cite one, either the spec is missing a requirement
