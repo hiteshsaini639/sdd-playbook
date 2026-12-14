@@ -31,6 +31,12 @@ infrastructure, a known bug) is listed under **Checks → Known red**, with its
 issue ID. Agents skip past it instead of rediscovering it. The list is meant
 to shrink: every entry is an open issue.
 
+A known red is fixed before a release build, never carried into one. A
+build server that runs the tests before it builds stops on it, even when a
+local build of the same commit, which runs none, went through. (CardiRehab,
+2026-12-14: the iOS 3.1.0 run on Codemagic stopped after its tests on a red
+filed three weeks before, which the Android bundle, built locally, never ran.)
+
 ## CI before a merge
 One green CI run of the required checks is enough to merge. A run is
 repeated only when an acceptance criterion names repeated runs, or the
