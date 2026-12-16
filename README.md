@@ -101,13 +101,14 @@ grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 - `practices/account-label.md` — every session names the account it runs on, above the prompt
 - `practices/machines.md` — the laptop keeps working shut on charger; pop-ups and fixed workspaces for many sessions; a spare machine only for one-off work started by hand
 - `practices/ai-features.md` — look for it in every feature; a free local model for a narrow job, Claude for judgement; answer only or agent; one seam; the Claude CLI as a child that can only answer; the token
+- `practices/ai-evals.md` — an eval set per AI step: properties, not exact answers; run before a model or prompt changes, never in the commit check
 - `practices/local-models.md` — free models on our own machine, by job: cut-outs, tagging, OCR, speech, translation, small text models; when they save tokens; the licences a business can't use
 - `practices/production-only-testing.md` — no staging: ship dark behind permissions, roll out by granting, migrations only add, a test business that can be emptied
 - `skills/` — the Claude Code skills that run these practices; linked into a project (`skills/README.md`)
 - `hooks/` — the git and Claude Code hooks that refuse a broken rule; installed by `hooks/link.sh`
 - `mods/` — Claude Code mods every project shares; installed per account by `mods/install.sh`
 - `machine/` — per-machine setup: the lid rule, `claude-keep-awake`, `claude-notify` and `workspaces.sh`, installed by `machine/install.sh` (`practices/machines.md`)
-- `templates/` — generic spec/plan/tasks/issue, the constitution, and the issues and prompts READMEs, before project adaptation
+- `templates/` — generic spec/plan/tasks/issue, a one-file fix, the constitution, and the issues and prompts READMEs, before project adaptation
 - `work/` — the playbook's own parked work, mostly practices still being learned (`W<n>` files, `practices/parked-work.md`)
 - `decisions/` — ADRs that apply to any project
   - `ADR-0001-proper-fix-first.md` — the proper fix by default; a shortcut only with its proper fix planned

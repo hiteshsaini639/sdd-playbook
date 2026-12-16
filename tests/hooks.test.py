@@ -185,6 +185,15 @@ def commit_msg_cases(work):
     expect('spec: a tick with a placeholder beside a sha (002/T1)', tick('backend 1a4d54ef; spec repo SPECSHA'), 1)
     expect('spec: a tick with an angle-bracket placeholder (003/T8)', tick('backend 1a4d54ef, MRN-<patientId>'), 1)
     expect('spec: a tick with no commit, and why', tick('none (DNS, no repo)'), 0)
+    # a fix is one file, templates/fix.md saved as its tasks.md: ticked, it
+    # passes the same check (practices/spec-driven-development.md)
+    fix = (ROOT / 'templates/fix.md').read_text()
+    fix = fix.replace('- [ ] **T1', '- [x] **T1').replace(
+        'Shas: <filled in when ticked — one per repo touched>', 'Shas: backend 1a4d54ef')
+    stage(spec, 'specs/090-fix-x/tasks.md', fix)
+    expect('spec: a tick in the one-file fix', commit_msg(spec, 'tasks(090): tick T1', 'spec'), 0)
+    stage(spec, 'specs/090-fix-x/tasks.md', fix.replace('Shas: backend 1a4d54ef', 'Shas: '))
+    expect('spec: a tick in the one-file fix, with no sha', commit_msg(spec, 'tasks(090): tick T1', 'spec'), 1)
     stage(spec, tasks, '# 012\n\n- [ ] **T4 — the enum** (R3)\n  Shas: backend 1a4d54ef\n')
     expect('spec: a tick of an unticked task', commit_msg(spec, 'tasks(012): tick T4', 'spec'), 1)
 

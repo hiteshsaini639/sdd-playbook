@@ -36,8 +36,10 @@ cited as "constitution rule N".>
    server. Client option lists derive from it; they never restate it.
 5. **Slices are vertical.** A task moves every surface it touches together
    for one testable increment. See `playbook/practices/vertical-slices.md`.
-6. **Tests come from acceptance criteria.** Each AC maps to a test named
-   `AC<n>_<slug>`. Done = every AC test green and no test without an AC.
+6. **Tests come from acceptance criteria and named risks.** Each AC maps to
+   a test named `AC<n>_<slug>`; each risk the plan names for a test (a grant
+   or scope, a contract, a load, a recovery) to `RISK_<slug>`. Done = every
+   such test green and no test that is neither.
 7. **The schema is migrations.** <the migration tool; nothing changed by
    hand-run SQL; an applied migration is never edited.>
 8. **No new runtime dependency** without a one-line justification in the plan.

@@ -47,7 +47,9 @@ in a row here, naming the rule (`ADR-0009.3`) and the reason.>
 
 ## Risks
 <What could go wrong and the mitigation. Each risk that needs a test gets one
-named RISK_….>
+named `RISK_<slug>`: a request that must not get past a grant or a scope, a
+contract an old client relies on, a load the feature must bear, a job that
+must recover. With the ACs' tests, these are every test the feature adds.>
 
 ## Security review
 <Yes or no, never blank. Yes when the feature touches sign-in, sessions,

@@ -53,5 +53,13 @@ trace in the data.
   query. No handler can omit it and no grant can lift it.
 - **"Only my own" or "only my outlet" is a rule on a screen or a scope on the
   session**, never a third state in the grant grid. One such rule is fine.
-  The third is the signal to stop and redesign, because by then a second
-  permission system is being built by accident.
+  The third is the signal to stop and design a record scope (below),
+  because by then a second permission system is being built by accident.
+- **Where records belong to people** (a clinician's patients, a case's
+  assignee, a branch's customers), **a record scope sits beside the
+  grant.** The grant says which verbs a role holds on a type; the scope
+  says which of its records. The data layer applies it to every query,
+  as it does the tenant, and the spec names it (Who sees what). Each
+  scope has a test in which a user who holds the grant asks for a record
+  outside it and gets 404. Learned from an outside review (16 Dec 2026):
+  two clinicians with `view` on patients need not see the same patients.

@@ -47,9 +47,22 @@ their head, writes a spec that is only complete to them.
 ## Traceability
 Commits cite requirement IDs: `feat(012/T4): add activity code enum [R3,AC2]`.
 
-Tests are named for the AC they prove: `AC3_rejects_unknown_code`. A test
-with no AC is testing something nobody asked for — either write the
-requirement or delete the test.
+Tests are named for the AC they prove (`AC3_rejects_unknown_code`) or for
+the plan risk they guard (`RISK_other_clinic_record_refused`): a grant or
+scope, a contract, a load, a recovery. A test that is neither is testing
+something nobody asked for: write the requirement or the risk, or delete
+the test.
+
+## The size of a change
+- **A fix**: one issue, or a dependency, build or CI change, that needs
+  no new requirement, no schema or contract change, and at most three
+  tasks. It is one file, `templates/fix.md`, saved as the fix's
+  `tasks.md`, with its spec and plan above the tasks, so the hooks and
+  the skills read it like any feature's. Code still never leads.
+- **A feature**: everything else, through the loop above. One that
+  touches sign-in, permissions, payments, personal data or a migration
+  says so in its plan's Security review, which adds the security review
+  at the end.
 
 ## When to break the loop
 Spikes and prototypes: throwaway code written to answer a design question.

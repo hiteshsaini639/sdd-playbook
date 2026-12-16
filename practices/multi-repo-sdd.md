@@ -43,7 +43,9 @@ reaches a project only when its pin moves.
 - **The pin moves at the start of each feature:**
   `git -C playbook pull --ff-only origin main`, then commit the pin. A
   feature then runs under one version of the rules, and that version
-  holds every lesson learned so far.
+  holds every lesson learned so far. The project's `specs/_templates/` are
+  its own copies, so the move carries over what changed in the playbook's:
+  `git -C playbook diff <old pin> HEAD -- templates/`.
 - **The session start says when it lags.** `hooks/link.sh --session`
   prints a line when the pin is on no remote branch, or behind `main` as
   of the last fetch, which it refreshes in the background at most twice

@@ -19,10 +19,13 @@ it, or the next task does — never a whole surface at a time.
 - T2 is the failing AC tests.
 - The backfill task comes before any task that assumes coded values.
 - The last task is always the drift audit.
-- 6–15 tasks. Fewer means too coarse; more means split the feature.
+- Usually 6–15 tasks: fewer may be too coarse, more may want a split.
+  Another count says why in a line under this list. A fix has 1–3, in its
+  own one-file form (`templates/fix.md`).
 
 ## Definition of done
-All AC tests green · no test without an AC · every legacy row backfilled ·
+All AC and `RISK_` tests green · no test that is neither an AC's nor a plan
+risk's · every legacy row backfilled ·
 spec and test commits precede feature commits · system.md feature index
 updated · map/ updated if the working areas moved · the review after the
 last task run, each finding fixed or filed.

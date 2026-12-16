@@ -9,6 +9,10 @@ Choices every table makes the same way, so nobody chooses them per table.
   `deleted_at`. The server stamps who and when, never the client.
 - **Deletion is soft** for anything a person might want back. Records that are
   junk rather than gone (spam, a voided bill) get a status instead.
+- **Soft delete is a way back, not a retention policy.** Data kept for a
+  set time, or that a person or a regulator may have erased, has a purge
+  or anonymise path, and the spec's Data kept names it and what becomes
+  of the copies in backups.
 - **Time:** `timestamptz`, stored UTC, **rendered in the viewer's time zone**.
   Exports carry an explicit zone. A business date that is not the UTC calendar
   date (a shop's trading day) is its own column with its rule written down.

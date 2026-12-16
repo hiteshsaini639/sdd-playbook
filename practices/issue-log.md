@@ -84,7 +84,9 @@ Spec-before-code still applies. A fix is either:
 - **carried by a feature** that touches the same files: its plan lists
   `Fixes: I3`, a task cites `[I3]`, and the tick closes the issue; or
 - **batched** into a small hygiene feature with several related issues,
-  when no feature is heading that way.
+  when no feature is heading that way; or
+- **its own fix** (`templates/fix.md`), one file, when it needs no new
+  requirement, no schema or contract change, and at most three tasks.
 
 Never slip a fix into an unrelated task.
 

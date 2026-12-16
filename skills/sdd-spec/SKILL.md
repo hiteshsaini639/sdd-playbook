@@ -26,7 +26,10 @@ it first; where it and this file differ, it wins.
    On a product with more than one surface, at least one AC must be
    cross-surface — a value written on one surface and read correctly on
    another. A feature whose ACs all sit in one repo is either genuinely
-   single-surface or sliced wrong; say which.
+   single-surface or sliced wrong; say which. Fill **Who sees what** and
+   **Data kept** from `specs/system.md` and the grants the code declares,
+   and ask me what they leave open. Each limit beyond a grant gets an AC
+   in which it refuses.
 6. Look for AI (`playbook/practices/ai-features.md` → Look for it in every
    feature): a step a model could take off the user's hands, such as a
    photo, a voice note, a bill or a PDF to read, a list to sort, a reply to

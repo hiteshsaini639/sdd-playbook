@@ -79,7 +79,9 @@ it first; where it and this file differ, it wins.
      be written invents one, and two children invent two (a Java class
      "named `024`").
    - The last task is always the drift audit.
-   - 6–15 tasks. Fewer means too coarse; more means split the feature.
+   - Usually 6–15 tasks: fewer may be too coarse, more may want a split.
+     Another count says why in a line under the ordering rules. A fix
+     that fits `templates/fix.md` is one file, with 1–3 tasks.
 3. Estimate each task against the per-task budget in `CLAUDE.md`. Flag any
    task you think will exceed it and propose the split.
 4. Stop and show me.
