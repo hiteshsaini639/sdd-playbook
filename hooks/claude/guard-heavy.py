@@ -6,7 +6,9 @@
 #
 #   a test run, lint, type check or build not run through machine/capped
 #     (jest, eslint, tsc, nest, ng, vitest, mvn, gradle; npm/pnpm/yarn test,
-#     lint, build, check:*; a git commit in a repo whose husky hook runs them)
+#     lint, build, check:*; a git commit in a repo whose husky hook runs them),
+#     only on a machine that turned the ceiling on (machine/install.sh writes
+#     ~/.config/sdd-playbook/memory-ceiling): elsewhere capped may not work
 #   `npm run <script> -- --flag` where the script already passes --flag:
 #     the tool then reads the flag twice (Jest takes `--maxWorkers='20%'
 #     --maxWorkers=4` as 20 workers; Healic 006/T1 hung the laptop so)
@@ -21,6 +23,7 @@ HEAVY_BINS = {'jest', 'eslint', 'tsc', 'nest', 'ng', 'vitest', 'mocha', 'playwri
               'mvn', 'mvnw', 'gradle', 'gradlew', 'webpack', 'vite'}
 HEAVY_SCRIPT = re.compile(r'^(test|lint|build|check|e2e|ci|verify|tsc|typecheck)([:_-]|$)')
 SHELLS = {'bash', 'sh', 'zsh', 'dash'}
+CEILING_ON = os.path.expanduser('~/.config/sdd-playbook/memory-ceiling')
 CAPPED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.realpath(__file__)))), 'machine', 'capped')
 
@@ -206,7 +209,7 @@ def check(command, cwd, found):
                 root = git_root(gfolder)
                 if root and os.path.isfile(os.path.join(root, '.husky', 'pre-commit')):
                     name = 'git commit (its husky hook runs lint and tests)'
-        if name and not capped:
+        if name and not capped and os.path.exists(CEILING_ON):
             head = words[:words.index('--')] if '--' in words else words
             how = (f'`{CAPPED} --cpus 5 git commit …`' if name.startswith('git commit')
                    else f'`{CAPPED} {" ".join(head[:3])} …`')
@@ -230,8 +233,8 @@ def main():
     if not found:
         return 0
     print('Refused by the playbook\'s heavy-run guard (playbook/practices/machines.md'
-          ' -> Memory and network on the laptop): a heavy run outside a memory ceiling'
-          ' hung the laptop for 30 minutes (Healic 006/T1, 2026-12-16).', file=sys.stderr)
+          ' -> Memory and network on the laptop): a heavy run with too many workers'
+          ' hung a laptop for 30 minutes (Healic 006/T1, 2026-12-16).', file=sys.stderr)
     for f in dict.fromkeys(found):
         print(f'  - {f}', file=sys.stderr)
     return 2

@@ -34,7 +34,9 @@ gives it one.
   be left. Past the ceiling the kernel stops that command alone. Without
   one, the kernel's OOM killer picks Chrome's tabs first (they have the
   highest `oom_score_adj`), swap fills, and the machine stops answering.
-  The hook `guard-heavy.py` refuses a heavy run without it
+  The hook `guard-heavy.py` refuses a heavy run without it on a machine
+  that turned the ceiling on (`machine/install.sh` writes
+  `~/.config/sdd-playbook/memory-ceiling`), and only there
   (`machine-checks.md` → The hooks).
 - **Never add a flag the script already passes.** `npm test --
   --maxWorkers=4`, when `test` is `jest --maxWorkers='20%'`, hands Jest

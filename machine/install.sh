@@ -30,5 +30,11 @@ echo "lid shut on charger: $(busctl get-property org.freedesktop.login1 /org/fre
 ln -sf "$here/claude-notify" "$HOME/.local/bin/claude-notify"
 "$HOME/.local/bin/claude-notify" --install
 
+# the memory ceiling: the heavy-run guard refuses a test, lint or build outside
+# machine/capped on this machine only (practices/machines.md -> Memory and network)
+mkdir -p "$HOME/.config/sdd-playbook"
+touch "$HOME/.config/sdd-playbook/memory-ceiling"
+echo "memory ceiling: on (heavy runs go through playbook/machine/capped)"
+
 # four fixed workspaces, Super+1..4
 "$here/workspaces.sh"

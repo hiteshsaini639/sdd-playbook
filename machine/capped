@@ -16,7 +16,9 @@
 # The ceiling is a systemd user scope with MemoryMax and no swap: past it
 # the kernel stops the command at once, instead of the whole machine
 # swapping for half an hour (Healic 006/T1, 2026-12-16).
-# Where systemd-run is missing, it runs the command as it is and says so.
+# Where it cannot set one (no /proc/meminfo, as on macOS; no systemd-run; a
+# container or cloud session with no systemd user session), it runs the
+# command as it is and says so.
 set -u
 here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 cpus=""; max=""
@@ -37,6 +39,16 @@ fi
 
 free_gb() { awk '/^MemAvailable:/ {printf "%d", $2/1048576}' /proc/meminfo; }
 
+uncapped() {
+  echo "capped: $1; running \`$2\` with no memory ceiling" >&2
+  shift 2
+  exec "$@"
+}
+[ -r /proc/meminfo ] || uncapped "no /proc/meminfo here" "$1" "$@"
+command -v systemd-run >/dev/null 2>&1 || uncapped "no systemd-run here" "$1" "$@"
+systemd-run --user --scope --quiet --collect -- true >/dev/null 2>&1 ||
+  uncapped "no systemd user session here" "$1" "$@"
+
 if [ -z "$max" ]; then
   waited=0
   while :; do
@@ -50,11 +62,6 @@ if [ -z "$max" ]; then
     [ "$waited" -eq 0 ] && echo "capped: only ${avail} GB free; waiting for memory before \`$1\`…" >&2
     sleep 30; waited=$(( waited + 30 ))
   done
-fi
-
-if ! command -v systemd-run >/dev/null 2>&1; then
-  echo "capped: no systemd-run here; running \`$1\` with no memory ceiling" >&2
-  exec "$@"
 fi
 
 echo "capped: \`$1\` may use ${max} GB" >&2
