@@ -16,6 +16,7 @@ Read the one practice you need. Do not read all of them.
 | Found a problem outside your task | `practices/issue-log.md` |
 | Working in a big codebase | `practices/token-budgets.md` |
 | Setting up a spec repo | `practices/multi-repo-sdd.md` |
+| Writing a lesson into a project's `playbook/`, or moving its pin | `practices/multi-repo-sdd.md` → Keeping the playbook current |
 | Touching anything user-visible | `practices/localization.md` |
 | Helping a new user learn the screens | `practices/new-user-help.md` |
 | Shipping a mobile app | `practices/forced-update.md` |

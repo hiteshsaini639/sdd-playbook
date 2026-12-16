@@ -15,7 +15,7 @@ Consumed as a git submodule at `playbook/` in a project's spec repo.
 - `practices/feature-loop.md` — a parent running every task through fresh children, then one review
 - `practices/issue-log.md` — filing what you found but weren't asked to fix
 - `practices/token-budgets.md` — making a large codebase cheap to navigate
-- `practices/multi-repo-sdd.md` — one spec repo governing several code repos
+- `practices/multi-repo-sdd.md` — one spec repo governing several code repos; the playbook's pin pushed and kept current
 - `practices/localization.md` — storing meaning, not words
 - `practices/new-user-help.md` — a tour of each main screen, a first page that grows with use, what was seen kept on the server
 - `practices/forced-update.md` — the version gate in version 1, a minimum and a latest, fail open, the release order

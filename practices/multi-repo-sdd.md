@@ -30,6 +30,30 @@ spec repo would either be constantly stale or force a bump commit on every
 product change. The playbook is a submodule because the opposite is true —
 you *want* to know which version of the general rules governed a feature.
 
+## Keeping the playbook current
+A pin records the rules a feature ran under, and a lesson in the playbook
+reaches a project only when its pin moves.
+- **A pin never names an unpushed commit.** A lesson written in a
+  project's `playbook/` is committed on the fetched `origin/main` and
+  pushed before the project commits the pin. When the push is refused
+  because `main` moved, rebase onto it, push, then pin. A series of
+  lessons goes to a `lesson/<slug>` branch, merged into `main` the same
+  day. A pin to a commit on no remote is one that no other clone can
+  check out, a cloud session's among them.
+- **The pin moves at the start of each feature:**
+  `git -C playbook pull --ff-only origin main`, then commit the pin. A
+  feature then runs under one version of the rules, and that version
+  holds every lesson learned so far.
+- **The session start says when it lags.** `hooks/link.sh --session`
+  prints a line when the pin is on no remote branch, or behind `main` as
+  of the last fetch, which it refreshes in the background at most twice
+  a day.
+
+Learned 16 Dec 2026. A CardiRehab lesson sat in its `playbook/` on no
+remote, branched from an older `main`, while that pin was 33 lessons
+behind. FruitFitz's was 58 behind. Nothing had said when to push a lesson
+or move a pin.
+
 ## Linking specs to code
 Two-sided, because the commits live in different histories:
 

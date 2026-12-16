@@ -27,7 +27,7 @@ Ask: *would this be true for any project of this kind?*
 
 | The lesson holds for | It goes to |
 |---|---|
-| any project: a UI, UX, web, app, roles-and-permissions, data, release or process lesson | the playbook: the practice a person would open at that moment, or a new one. A lesson still being proven is a `work/` item until a project has seen it work (`parked-work.md`) |
+| any project: a UI, UX, web, app, roles-and-permissions, data, release or process lesson | the playbook: the practice a person would open at that moment, or a new one, pushed before the project's pin moves to it (`multi-repo-sdd.md` → Keeping the playbook current). A lesson still being proven is a `work/` item until a project has seen it work (`parked-work.md`) |
 | this project alone | the project's own home for that kind of fact: its constitution, an ADR, a spec, the map, an issue |
 | every account and project of this person | the user-level `CLAUDE.md` all accounts share (`account-label.md` → One file for every account) |
 | this machine | `machines.md` |

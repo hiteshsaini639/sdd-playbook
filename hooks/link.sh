@@ -56,6 +56,33 @@ link_hook() {  # <repo folder> <role>
   git -C "$1" config sdd.role "$2"
 }
 
+# The pin: a commit on no remote is one no other clone can check out, and a
+# pin behind main lacks its lessons (practices/multi-repo-sdd.md → Keeping
+# the playbook current). "Behind" reads the last fetch, refreshed in the
+# background at most twice a day, so a session start never waits on it.
+check_pin() {
+  local head fetched behind
+  git -C playbook remote get-url origin >/dev/null 2>&1 || return 0
+  head="$(git -C playbook rev-parse HEAD 2>/dev/null)" || return 0
+  if [ -z "$(git -C playbook branch -r --contains "$head" 2>/dev/null || true)" ]; then
+    echo "playbook/ is at ${head:0:7}, which is on no remote branch, so no other clone can check it out: push it before committing the pin (playbook/practices/multi-repo-sdd.md → Keeping the playbook current)"
+  fi
+  if git -C playbook rev-parse --verify -q origin/main >/dev/null; then
+    behind="$(git -C playbook rev-list --count "$head..origin/main" 2>/dev/null || echo 0)"
+    if [ "$behind" -gt 0 ]; then
+      echo "playbook/ is $behind commits behind the playbook's main: move the pin at the start of the next feature (playbook/practices/multi-repo-sdd.md → Keeping the playbook current)"
+    fi
+  fi
+  fetched="$(git -C playbook rev-parse --path-format=absolute --git-path FETCH_HEAD 2>/dev/null)" || return 0
+  if [ ! -e "$fetched" ] || [ -n "$(find "$fetched" -mmin +720 2>/dev/null)" ]; then
+    (GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10" \
+      timeout 60 git -C playbook fetch -q origin >/dev/null 2>&1 &)
+  fi
+  return 0
+}
+
+check_pin
+
 case "$mode" in
   spec)
     link_hook . spec
