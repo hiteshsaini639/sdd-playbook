@@ -25,19 +25,28 @@ hook="$(pwd)/playbook/hooks/git/commit-msg"
 say() { [ -n "$session" ] || echo "$1"; }
 
 link_hook() {  # <repo folder> <role>
-  local hooks target
+  local hooks target top chain
   if ! git -C "$1" rev-parse --git-dir >/dev/null 2>&1; then
     say "not a git repo, skipped: $1"
     return
   fi
   hooks="$(git -C "$1" rev-parse --path-format=absolute --git-path hooks)"
   target="$hooks/commit-msg"
+  top="$(git -C "$1" rev-parse --show-toplevel)"
+  # The line a hook of the repo's own runs the playbook's check by: a path
+  # from the repo to the playbook, the same on every machine, and nothing
+  # done where the playbook is not cloned beside it (CI checks there).
+  chain="hook=\"\$(git rev-parse --show-toplevel)/$(python3 -c 'import os,sys; print(os.path.relpath(*sys.argv[1:]))' "$hook" "$top")\"; if [ -x \"\$hook\" ]; then \"\$hook\" \"\$1\"; fi"
   # A hooks folder in the work tree (husky's core.hooksPath=.husky) is
   # versioned: a link there is one machine's path in the team's repo.
   case "$hooks/" in
     "$(git -C "$1" rev-parse --path-format=absolute --git-common-dir)"/*) ;;
-    "$(git -C "$1" rev-parse --show-toplevel)"/*)
-      echo "kept, the repo's own hooks folder in its work tree: $1 ($hooks, core.hooksPath); the playbook's commit check is off there"
+    "$top"/*)
+      if grep -qs 'playbook/hooks/git/commit-msg' "$target"; then
+        say "chained already, from the repo's own hooks folder: $1"
+      else
+        echo "kept, the repo's own hooks folder in its work tree: $1 ($hooks, core.hooksPath). The playbook's commit check runs there once its commit-msg, which the repo versions, calls it. Add this line to $target through the repo's own spec: $chain"
+      fi
       git -C "$1" config sdd.role "$2"
       return ;;
   esac
@@ -47,8 +56,10 @@ link_hook() {  # <repo folder> <role>
   elif [ -L "$target" ] && [[ "$(readlink "$target")" == */playbook/hooks/git/commit-msg ]]; then
     ln -sf "$hook" "$target"    # a link into a clone that has moved or gone
     echo "commit check relinked: $1"
+  elif grep -qs 'playbook/hooks/git/commit-msg' "$target"; then
+    say "chained already, from the repo's own commit-msg hook: $1"
   elif [ -e "$target" ] || [ -L "$target" ]; then
-    echo "kept, the repo's own commit-msg hook: $1 ($target); the playbook's commit check is off there"
+    echo "kept, the repo's own commit-msg hook: $1 ($target). The playbook's commit check runs there once that hook calls it. Add this line to it: $chain"
   else
     ln -s "$hook" "$target"
     echo "commit check linked: $1"
@@ -60,8 +71,16 @@ link_hook() {  # <repo folder> <role>
 # pin behind main lacks its lessons (practices/multi-repo-sdd.md → Keeping
 # the playbook current). "Behind" reads the last fetch, refreshed in the
 # background at most twice a day, so a session start never waits on it.
+# playbook/ as its own clone, a submodule's included. A plain copy of the
+# folder is not one: git -C there reaches the spec repo, whose remote and
+# hooks are not the playbook's (tests/hooks.test.py).
+playbook_is_repo() {
+  [ "$(git -C playbook rev-parse --show-toplevel 2>/dev/null)" = "$(cd playbook && pwd -P)" ]
+}
+
 check_pin() {
   local head fetched behind
+  playbook_is_repo || return 0
   git -C playbook remote get-url origin >/dev/null 2>&1 || return 0
   head="$(git -C playbook rev-parse HEAD 2>/dev/null)" || return 0
   if [ -z "$(git -C playbook branch -r --contains "$head" 2>/dev/null || true)" ]; then
@@ -87,6 +106,7 @@ check_pin() {
 # has is left alone.
 link_playbook_checks() {
   local hooks hook script
+  playbook_is_repo || return 0
   hooks="$(git -C playbook rev-parse --path-format=absolute --git-path hooks 2>/dev/null)" || return 0
   for pair in pre-commit:run.sh commit-msg:private-words.py; do
     hook="${pair%%:*}" script="${pair#*:}"

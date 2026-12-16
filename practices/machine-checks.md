@@ -13,7 +13,7 @@ and the drift audit (`feature-loop.md` → After the last task).
 | Rule | Checked by |
 |---|---|
 | A commit subject is `type(scope): message` or `type: message` | `commit-msg`, every repo |
-| A commit that changes product code names its task (`012/T4`) | `commit-msg`, product repos and a single repo's code folders |
+| A commit that changes product code names its task (`012/T4`) | `commit-msg`, product repos and a single repo's code folders; on every machine, CI on each pull request (`templates/ci-commit-check.yml`, through the product repo's own spec) |
 | A tick records a sha on its task's `Shas:` line, or `none (<why no commit>)`, and no placeholder beside it (`SPECSHA`, `<sha>`, `TODO`: the records app's 002/T1 ticked `backend 1a4d54ef; spec repo SPECSHA`, and the one real sha let it pass). Any `<…>` on that line reads as a placeholder, so a result written there names a pattern without angle brackets (`MRN- and the patient id`, not `MRN-<patientId>`; the records app's 003/T8) | `commit-msg`, the spec repo |
 | No sweeping stage (`git add -A`, `git commit -a`), no `--no-verify` | the Claude Code guard |
 | No wait loop (`while`, `until`) over `pgrep -f` or `pkill -f`: it matches its own shell and never ends | the Claude Code guard, which skips heredoc bodies and single-quoted text, so a doc or a message that names the rule passes (the health app's 068/T6, 2026-12-09: broken again after the child prompt said it; its first version refused the commit that documented it) |
@@ -35,8 +35,15 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   A repo whose hooks folder sits in its work tree (husky sets
   `core.hooksPath=.husky`) is left alone and reported: that folder is
   versioned, so a link there would put one machine's path in the team's
-  repo. Its commit check is off; the guard still runs. Learned setting
-  up the records app's backend (30 Nov 2026), before the link was made.
+  repo. `link.sh` gives instead the line that chains the check from the
+  repo's own `commit-msg`, by a path from the repo to the playbook that
+  is the same on every machine. It goes in through the repo's own spec;
+  until then the commit check is off there. Learned setting up the
+  records app's backend (30 Nov 2026), before the link was made.
+- A repo running the commit check with no role is refused, with the fix:
+  the hook runs only where it was linked, so a missing role is a set-up
+  gone wrong. A repo the playbook does not govern says so:
+  `git config sdd.role none`.
 - `claude/guard-git.py` (the Bash guard: git's rules, and the wait loop
   above) is a Claude Code hook in the project's
   `.claude/settings.json`, which is committed. It runs in every session
@@ -66,6 +73,11 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   the session can read, not a host alias from one machine's ssh config.
   A person committing in a fresh clone before any session runs `link.sh`
   once.
+- **The hooks are tested** (`tests/hooks.test.py`, in `tests/run.sh` and
+  CI): a case for each rule, with the command that taught it. A change to
+  a hook adds its case and shows the case fails without the change. The
+  first run (16 Dec 2026) found a wait loop with an option before `-f`
+  (`pkill -0 -f jest`) passing the guard.
 
 ## Rules
 - **A refusal names the rule and the fix.** One that only says "invalid"
@@ -77,7 +89,8 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   as for any practice here.
 - **Try a check on history before turning it on.**
   `git log --format=%H | playbook/hooks/git/commit-msg --rev` lists every
-  commit it would have refused. A check that would have refused good work
+  commit it would have refused, and exits 1 if there is one, which is how
+  CI runs it. A check that would have refused good work
   is wrong, not strict.
 - **Branch protection is the owner's**, set on the host. An agent files a
   missing one as an issue and never changes it.

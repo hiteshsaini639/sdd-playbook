@@ -5,13 +5,19 @@
 #   commit-msg <message-file>     as git runs it, on the staged change
 #   commit-msg --rev [<sha>...]   on commits already made, shas as arguments
 #                                 or one per line on stdin: a dry run over
-#                                 history before the hook is turned on
+#                                 history before the hook is turned on, and
+#                                 CI's check of a pull request's commits
+#                                 (templates/ci-commit-check.yml); it exits 1
+#                                 when any would be refused
 #
 # The repo's role is `git config sdd.role`, set by hooks/link.sh:
 #   spec     every message has a type; a tick records a sha
 #   product  as spec, and a commit that changes code names its task
 #   single   both, where code is the folders in `git config sdd.codePaths`
-# SDD_ROLE and SDD_CODE_PATHS in the environment override the config.
+#   none     a repo the playbook does not govern: nothing checked
+# SDD_ROLE and SDD_CODE_PATHS in the environment override the config. With
+# no role the hook refuses: it runs only where it was linked, so a missing
+# role is a set-up gone wrong, not a choice.
 import os
 import re
 import subprocess
@@ -127,10 +133,14 @@ def problems(subject, files, rev, role, code_paths):
 def main(argv):
     role = setting('SDD_ROLE', 'sdd.role')
     code_paths = setting('SDD_CODE_PATHS', 'sdd.codePaths').split()
-    if role not in ('spec', 'product', 'single'):
-        print('commit-msg: sdd.role is not set, nothing checked '
-              '(run playbook/hooks/link.sh)', file=sys.stderr)
+    if role == 'none':
         return 0
+    if role not in ('spec', 'product', 'single'):
+        print(f'Commit refused (playbook/practices/machine-checks.md): this repo runs the '
+              f'playbook\'s commit check but its role is {"not set" if not role else repr(role)}. '
+              f'Run playbook/hooks/link.sh from the spec repo\'s root, which sets it; or, for a '
+              f'repo the playbook does not govern, `git config sdd.role none`.', file=sys.stderr)
+        return 1
     if argv[1:2] == ['--rev']:
         revs = argv[2:] or sys.stdin.read().split()
         refused = 0
@@ -143,7 +153,7 @@ def main(argv):
                 for p in found:
                     print(f'    {p}')
         print(f'{refused} of {len(revs)} would be refused')
-        return 0
+        return 1 if refused else 0
     with open(argv[1], encoding='utf-8', errors='replace') as f:
         subject = subject_of(f.read())
     found = problems(subject, changed_files(None), None, role, code_paths)

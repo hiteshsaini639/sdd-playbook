@@ -1,0 +1,23 @@
+# The playbook's commit check on a pull request's commits, for a product
+# repo: each commit that changes code names its task (practices/machine-checks.md).
+# The local hook is one machine's; this holds on every machine and in every
+# cloud session. Copied into .github/workflows/ through the repo's own spec,
+# with PLAYBOOK_SHA set to the playbook commit its spec repo pins (and moved
+# with that pin).
+name: commit check
+on: pull_request
+jobs:
+  commits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PLAYBOOK_SHA: <the playbook commit the spec repo pins>
+      BASE: ${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Each commit of code names its task
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/hiteshsaini639/sdd-playbook/$PLAYBOOK_SHA/hooks/git/commit-msg" -o "$RUNNER_TEMP/commit-msg"
+          git rev-list --no-merges "origin/$BASE..HEAD" | SDD_ROLE=product python3 "$RUNNER_TEMP/commit-msg" --rev

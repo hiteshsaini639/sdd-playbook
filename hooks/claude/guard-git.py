@@ -107,8 +107,11 @@ def refusals(sub, args):
 
 HEREDOC = re.compile(r'<<-?\s*([\'"]?)([A-Za-z_][A-Za-z0-9_]*)\1')
 SINGLE_QUOTED = re.compile(r"'[^']*'")
+# -f anywhere among the options: `pkill -0 -f jest` and `pgrep -u me -f x`
+# match their own shell as surely as `pgrep -f x` (tests/hooks.test.py).
 SELF_MATCHING_LOOP = re.compile(
-    r'\b(while|until)\b.*?\b(pgrep|pkill)\s+(-[A-Za-z]*f[A-Za-z]*\b|--full\b).*?\bdone\b', re.S)
+    r'\b(while|until)\b.*?\b(pgrep|pkill)\b[^;\n|&]*?\s(-[A-Za-z0-9]*f[A-Za-z0-9]*|--full)\b'
+    r'.*?\bdone\b', re.S)
 
 
 def code_only(command):
