@@ -70,6 +70,15 @@ that old flake, not the change's: one rerun at the owner's word, and no
 new issue. The release's record names it. Learned at CardiRehab's 062
 release (web #72, I491).
 
+When two pull requests in one repo both change `.github/workflows/`,
+the one merged second makes a workflow file neither branch holds. A
+`gh` login without GitHub's `workflow` permission is refused that merge
+("refusing to allow an OAuth App to create or update workflow"), even
+though its pushes went through. Merge the default branch into the
+second branch first and push that (git, not the API). Its run then
+tests the two changes together, and the merge writes nothing new.
+Learned at CardiRehab 069's web #76 after 068's #75 (2026-12-16).
+
 ## A test waits on the event, not the clock
 When writing a test that waits for something (a page loaded, a dialog
 closed, a request answered), wait on that thing itself, with the runner's
