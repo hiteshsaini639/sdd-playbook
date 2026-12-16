@@ -15,6 +15,24 @@ tell me which.
 2. Only now open source files — and only the ones the maps point you at. If
    the map is thin or wrong for what you need, fix the map: that correction is
    part of this feature's work, not a detour.
+   Before a decision rests on what a stored field means (a time is UTC, a
+   status is final, an amount includes tax), read the line that writes it,
+   not only its type. (Healic 003, 2026-12-06: the plan took a stay's
+   discharge time as a UTC instant from its `Date` type; the code wrote the
+   save's IST clock labelled as UTC, and the title and the Encounter were
+   decided again while the tasks were written.)
+   Before a check on what a client sends, read the line in that client
+   that fills each field the check reads, not only the request's shape.
+   (Healic 004, 2026-12-10: the plan checked that a link's clinic is its
+   appointment's; web fills that field from the clinic chosen in its
+   header, not the appointment's, and only the drift audit found that
+   staff viewing another clinic's visits would be refused, `I37`.)
+   When the client is not in the repos you can read (a mobile app, a
+   partner), a plan that relies on it sending something looks for that
+   something in the stored data first, and says what it found.
+   (Healic 002, found 2026-12-14: the plan had the doctor app upload each
+   e-prescription's PDF after publishing; almost no stored e-prescription
+   had a file, so no PDF ever reached ABDM, `I53`.)
 3. Create `plan.md` from `specs/_templates/plan.md`.
 4. Every data-model field, enum member, decision, and module must cite an
    R-number. If you cannot cite one, either the spec is missing a requirement
@@ -34,5 +52,13 @@ tell me which.
    One affecting any future project belongs in `playbook/decisions/`.
 8. Any new dependency needs a one-line justification, as the constitution
    (`CLAUDE.md`) asks.
-9. List risks; mark which need a `RISK_` test.
+9. List risks; mark which need a `RISK_` test. Data sent to a reader
+   someone else builds (a partner's parser, a national app) follows the
+   standard's own example in shape. An element the example lacks, even one
+   the format's validator accepts, is a risk the plan names, checked
+   against that reader itself before the feature is done. (Healic 003, 7
+   Dec 2026: a care plan with a dietary-advice activity passed the NRCES
+   validator with zero errors; the ABDM PHR app's parser assumed every
+   activity names an outcome, as NRCES's example does, and showed a blank
+   page. Only the sandbox run found it, after the review.)
 10. Stop and show me. Do not write tasks or code.

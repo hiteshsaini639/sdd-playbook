@@ -37,6 +37,12 @@ governing documents by section and test output by its summary
 (`token-budgets.md` → Other levers). The child should never need
 to read the parent's conversation.
 
+The check commands in the prompt are the project's own, copied as they
+stand (its Checks), each through the machine's memory ceiling where the
+machine has one (`machines.md`). The parent adds no flag of its own: at
+Healic 006/T1 it wrote `npm test -- --maxWorkers=4` for a script that
+already passed `--maxWorkers`, Jest took 20 workers, and the laptop hung.
+
 The prompt also says how to wait: a long command runs in the foreground,
 with a generous timeout and its output to a file, never behind a loop over
 `pgrep -f` or `pkill -f`, whose pattern matches the loop's own shell, so it
@@ -56,12 +62,24 @@ counts is one on the tree committed: a fix after it, even one line of a
 test, means another full run (CardiRehab 064/T2 and T6a each fixed a
 test after their full run and ticked on the earlier run; the parent ran
 it after both times; the line is in the skill's child template since
-064). A test run longer than
+064). It came back at Healic 002/T8 with the line in the prompt, so it
+is now a check: the child reports the tree its full run tested and the
+tree it committed, and the parent compares them. A test run longer than
 the tool's foreground limit runs in the background with its output to a
 file, and the child waits on its process id (`kill -0 <pid>`) in short
 foreground checks; it never hands back while a run of its own is still
 going (029: the full test took about ten minutes, past a 600 s limit, and
-two children handed back mid-run, one with its work uncommitted).
+two children handed back mid-run, one with its work uncommitted). A
+background run names its folder in the command itself (`npm --prefix
+backend test > log &`, or `(cd backend && npm test) > log &`): in
+`cd backend && npm test &` the `&` takes the `cd` with it, so the next
+command runs in the old folder (Healic 003/T3: the NRCES check ran from
+the spec repo and failed on a missing `package.json`).
+A server started in the background is stopped by its own pid, the one
+listening on its port (`ss -ltnp`) or the one its start-up line prints;
+`$!` is the pid of the shell or wrapper that launched it, and killing that
+leaves the server running (Healic 003/T9: the app ran a minute longer
+against the database after `kill $!`).
 
 The prompt also says: when the task's change breaks an older feature's
 test that states the old truth (a menu list, a count), the child updates
@@ -120,6 +138,19 @@ stopped its second full run, handed back uncommitted, and left an
 `until [ -f …exit ]; do sleep 10; done` loop waiting on a file nothing
 would write. The parent ran the full check and committed for it.
 
+**A child can also stall without a word.** When its API calls fail, a
+subagent stops mid-task and no notice ever comes: silence looks the same
+as work. With each spawn the parent arms a watchdog, a background check
+that ends when the child's transcript has not grown for 15 minutes (or
+after a cap), so a stall wakes the parent. The silence counts from when
+the watchdog is armed, not from the transcript's last write: a child
+resumed after a pause would otherwise be flagged at once (002/T8). It then checks the repos for
+the child's work, reads the transcript's last entries, and resumes the
+child on its own transcript with a message (a subagent) or `--resume` (a
+headless child), saying what it had done. Learned at Healic 002/T6: the
+child stopped 13 minutes in, while reading, and was found 7.5 hours later
+when the owner said "go on".
+
 ## After the last task
 **One review.** The drift audit holds the code to the spec, so a defect
 the spec never imagined passes it: an endpoint that answers anyone, a
@@ -137,7 +168,12 @@ session started there, or review `git diff origin/main...HEAD` in that
 worktree by the skill's method (FruitFitz 029/T13: `/security-review`
 read the main folder's empty diff, and the review was done by hand). A finding is sorted like anything a child left: made by this
 feature, it is fixed in the feature, by a fix task the parent adds; there
-before, it is an issue (`issue-log.md`). A finding the parent judges wrong
+before, it is an issue (`issue-log.md`). A fix task changes only what its
+ACs state. Behaviour that its text adds with no AC has no test and is not
+checked against the spec: give it an AC or leave it to an issue. Learned
+at Healic 001/T15: the task's text, not an AC, said a failure notice
+should name "the statuses known by then". The child did, and a failed
+push was then reported `OK`. A finding the parent judges wrong
 goes in the report with the reason, never silently dropped.
 
 **What to understand.** The owner approves every spec and plan and answers

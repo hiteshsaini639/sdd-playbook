@@ -68,6 +68,24 @@ at the end, with a count of the tables before and after.
   the count, not by the screen.
 - One heavy process at a time to start; check free memory first; stop
   everything at the end and say so (`feature-loop.md` → Machine limits).
+- When the project's own choice puts the run on a shared database or an
+  outside sandbox, the owner gives the go for that run. The app's scheduled
+  jobs start with it and run beside the shared server's, so pick a window
+  that crosses none of the jobs that write. Anything the run registers
+  outside, such as the one callback URL a sandbox keeps per client, is
+  noted before and set back after. Learned at Healic 001 (2026-12-02):
+  the ABDM run would have crossed midnight IST and the nightly jobs, and
+  its tunnel takes the team's callbacks.
+- While such a registration is moved, the run never waits on the owner.
+  Ask everything the run needs before moving it; a question that comes up
+  mid-run is asked after setting it back, and the registration is moved
+  again after the answer. Healic 002 (2026-12-05): the callback URL stayed
+  on a laptop for 3 h 25 min while a question waited, and the team's
+  server got no callbacks.
+- A check that the tunnel or port reaches the app sends a request that
+  changes nothing, never one to a real route with a made-up body: a
+  callback route queues work. Healic 002 (2026-12-05): an empty POST to a
+  callback, sent only to see a 2xx, ran the link-token handler.
 - Put back what the flow changed, or say what was left changed.
 - No secret in any output or record: key names, never values.
 

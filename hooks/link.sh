@@ -74,7 +74,8 @@ esac
 python3 - "$mode" "$@" <<'PY'
 import json, os, shlex, sys
 path = '.claude/settings.json'
-guard = '"$CLAUDE_PROJECT_DIR"/playbook/hooks/claude/guard-git.py'
+guards = ['"$CLAUDE_PROJECT_DIR"/playbook/hooks/claude/guard-git.py',
+          '"$CLAUDE_PROJECT_DIR"/playbook/hooks/claude/guard-heavy.py']
 # Self-contained, because in a fresh clone playbook/ may still be empty.
 link = 'playbook/hooks/link.sh --session ' + ' '.join(shlex.quote(a) for a in sys.argv[1:])
 start = ('cd "$CLAUDE_PROJECT_DIR" && '
@@ -90,9 +91,10 @@ hooks = data.setdefault('hooks', {})
 changed = []
 
 pre = hooks.setdefault('PreToolUse', [])
-if not any(h.get('command') == guard for e in pre for h in e.get('hooks', [])):
-    pre.append({'matcher': 'Bash', 'hooks': [{'type': 'command', 'command': guard}]})
-    changed.append('the guard')
+for guard in guards:
+    if not any(h.get('command') == guard for e in pre for h in e.get('hooks', [])):
+        pre.append({'matcher': 'Bash', 'hooks': [{'type': 'command', 'command': guard}]})
+        changed.append('the ' + guard.rsplit('/', 1)[1])
 
 ours = lambda h: 'playbook/hooks/link.sh --session' in h.get('command', '')
 ss = hooks.setdefault('SessionStart', [])

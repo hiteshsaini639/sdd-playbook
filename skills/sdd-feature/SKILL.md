@@ -37,7 +37,8 @@ For each unchecked task:
    stop-or-skip judgement in the task text, audits (`/sdd-drift` is always
    Opus). When unsure, Opus.
 2. **Spawn** a fresh `general-purpose` agent with that `model`, using the
-   prompt template below. Wait for its notification. Never run two at once,
+   prompt template below. Arm a watchdog on its transcript (feature loop →
+   A child can also stall without a word), then wait for its notification. Never run two at once,
    but as "Other accounts, and two at once" below allows.
 3. **Check** the result instead of trusting it: the product-repo commit
    exists on the feature branch, the box in `tasks.md` is ticked, and `Shas:`
@@ -72,6 +73,14 @@ The practice: `playbook/practices/feature-loop.md` → After the last task.
    branch: `/code-review` at the level the additions name (`low` if
    none), and `/security-review` too when `plan.md` → Security review
    says yes. Never `max` or `ultra` unless the owner asks.
+   A review skill reads the diff of the folder this session started in,
+   which is the spec repo, not the product repo. So give `/code-review` the product
+   repo and the feature's range (`<base>..<head>`) as its target, and run
+   the security review as a subagent with that repo, that range and the
+   plan's security questions: `/security-review` diffs `origin/HEAD...`
+   here, and a spec repo with no remote fails it outright. (FruitFitz
+   029/T13 read an empty diff; Healic 003 failed on `origin/HEAD`, after
+   the practice already said so.)
 2. **Sort the findings** as loop step 6 sorts a report: this feature's
    become a fix task you add to `tasks.md` and run like any other; older
    ones are filed as issues. One you judge wrong goes in the report with
@@ -120,7 +129,10 @@ or a watch mode unless the task's Verify line names it.
 Every check tier the project asks before a tick, in each repo you touch,
 even where the task's Verify names fewer. The tick needs one whole full
 run green on the tree you commit: if you change anything after a full
-run, even one line of a test, run the full again.
+run, even one line of a test, run the full again. Before that full run,
+stage what you will commit and note `git write-tree`; after the commit,
+report it beside `git rev-parse HEAD^{tree}`. They must be equal (a hook
+that reformats is the one reason they may not be: say so).
 A run longer than the tool's foreground limit goes in the background with
 its output to a file, and you wait on its process id (`kill -0 <pid>`) in
 short foreground checks. Never wait behind a loop over `pgrep -f` or

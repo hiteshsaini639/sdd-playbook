@@ -14,7 +14,7 @@ and the drift audit (`feature-loop.md` → After the last task).
 |---|---|
 | A commit subject is `type(scope): message` or `type: message` | `commit-msg`, every repo |
 | A commit that changes product code names its task (`012/T4`) | `commit-msg`, product repos and a single repo's code folders |
-| A tick records a sha on its task's `Shas:` line, or `none (<why no commit>)` | `commit-msg`, the spec repo |
+| A tick records a sha on its task's `Shas:` line, or `none (<why no commit>)`, and no placeholder beside it (`SPECSHA`, `<sha>`, `TODO`: Healic 002/T1 ticked `backend 1a4d54ef; spec repo SPECSHA`, and the one real sha let it pass). Any `<…>` on that line reads as a placeholder, so a result written there names a pattern without angle brackets (`MRN- and the patient id`, not `MRN-<patientId>`; Healic 003/T8) | `commit-msg`, the spec repo |
 | No sweeping stage (`git add -A`, `git commit -a`), no `--no-verify` | the Claude Code guard |
 | No wait loop (`while`, `until`) over `pgrep -f` or `pkill -f`: it matches its own shell and never ends | the Claude Code guard, which skips heredoc bodies and single-quoted text, so a doc or a message that names the rule passes (CardiRehab 068/T6, 2026-12-09: broken again after the child prompt said it; its first version refused the commit that documented it) |
 | A constitution rule code can break (an enum stored by ordinal, a client list restating the server's) | a test or lint in that product repo, under its **Checks** |
@@ -41,6 +41,15 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   above) is a Claude Code hook in the project's
   `.claude/settings.json`, which is committed. It runs in every session
   started in the project, headless children of the feature loop included.
+- `claude/guard-heavy.py`, beside it, refuses a test run, lint, type
+  check, build, or commit whose husky hook runs them, unless it runs
+  through `machine/capped` (a memory ceiling: `machines.md` → Memory and
+  network on the laptop). It also refuses `npm run <script> -- --flag`
+  when the script already passes that flag. The cap on Jest's workers
+  was written down at Healic 001/T1, and still a parent's prompt doubled
+  the flag at 006/T1 (2026-12-16): Jest started 20 workers and the laptop
+  hung for 30 minutes. A session that started before the guard was
+  installed does not have it until it restarts.
 - A **session start** beside it in `.claude/settings.json` fetches
   `playbook/` if the clone lacks it and re-runs `link.sh`, quietly. So a
   fresh clone, a cloud session's among them, links itself when Claude
