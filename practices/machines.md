@@ -27,11 +27,7 @@ lock any shared thing is taken behind.
   that sets no cap of its own runs with a preload that makes Node report 5
   CPUs (so Jest starts 4), never with `--no-verify`:
   `NODE_OPTIONS="--require cap-cpus.js" git commit …`, where `cap-cpus.js`
-  is `const os=require('os'),c=os.cpus;os.cpus=()=>c().slice(0,5);`.
-  Learned at Healic 001/T1 (2026-12-01): a husky hook's uncapped
-  `jest --onlyChanged` started 21 workers, filled RAM and swap, and the
-  kernel killed one of the owner's Chrome tabs, a python3 and two workers;
-  the hook then hung on its lost worker.
+  is `const os=require('os'),c=os.cpus;os.cpus=()=>c().slice(0,5);`. [1]
 - **Every heavy run goes under a memory ceiling:** `playbook/machine/capped
   <command>` (`--cpus 5` for a commit whose hook runs tests). It runs the
   command in a systemd user scope with `MemoryMax` (what is free less
@@ -47,25 +43,19 @@ lock any shared thing is taken behind.
   --maxWorkers=4`, when `test` is `jest --maxWorkers='20%'`, hands Jest
   the flag twice, and Jest reads the pair as 20 workers.
   `npx jest --showConfig | grep maxWorkers` shows what it took. Call
-  the tool itself with your flags, or run the script as it is. Learned
-  at Healic 006/T1 (2026-12-16): the parent's prompt added the flag; 20
-  workers and the owner's MongoDB (10 GB) filled RAM and swap, the
-  kernel killed five Chrome tabs and VS Code but never a worker, and the
-  laptop hung for 30 minutes until it was restarted.
+  the tool itself with your flags, or run the script as it is. [2]
 - **On the owner's Jio Wi-Fi the laptop has no IPv4 route.** Hosts with
   IPv4 only (github.com, nrces.in, packages.fhir.org, tx.fhir.org) time
   out. Reach one through the ISP's NAT64:
   `curl --resolve <host>:443:[64:ff9b::<its IPv4 in hex>] https://<host>/…`.
   A tool that cannot (Node's `fetch`) fails there: fill its cache by hand
-  and check each file's sha256. Learned at Healic 001/T10 (2026-12-01),
-  fetching the FHIR validator and its packages.
+  and check each file's sha256. [3]
 - **Bitbucket's SSH host is `ssh.bitbucket.org`** (Bitbucket moved it off
   `bitbucket.org`, which refuses SSH now). The `bitbucket.org-hitesh` alias
   in `~/.ssh/config` points there, and a session can fetch and push with
   `GIT_SSH_COMMAND="ssh -o BatchMode=yes"`. When git answers "Could not
-  read from remote repository", read the whole error first: its first
-  lines named the move, while a session on 30 Nov blamed the SSH agent and
-  its handoff passed that on. Learned at Healic 001/T1 (2026-12-01).
+  read from remote repository", read the whole error first, before naming
+  a cause. [4]
 
 ## The laptop keeps working shut, on charger
 A long run (a feature loop, a full test suite, a big copy) must not stop
@@ -104,8 +94,7 @@ On the laptop's desktop, run it as `pkexec sh -c '…'`: GNOME opens its
 password box on the screen, the owner types the password there, and the
 session carries on. Say before the call that the box will appear. Only
 when there's no desktop (an SSH login), the owner runs the `sudo` line
-in a terminal of his own. (2026-11-28: an Android phone's udev rule
-failed from `!`, then went in through `pkexec`.)
+in a terminal of his own. [5]
 
 A phone over USB for `adb` needs its maker's rule once per laptop,
 `/etc/udev/rules.d/51-android.rules`, one line a maker:
@@ -165,3 +154,20 @@ person starts and a person checks afterwards.
 - It runs `machine/install.sh` too, so its runs also survive the lid and
   idle. Reach it the same way from anywhere (a private network such as
   Tailscale), SSH by key only.
+
+## Where these rules came from
+1. Healic 001/T1 (2026-12-01): a husky hook's uncapped `jest --onlyChanged`
+   started 21 workers, filled RAM and swap, and the kernel killed one of
+   the owner's Chrome tabs, a python3 and two workers; the hook then hung
+   on its lost worker.
+2. Healic 006/T1 (2026-12-16): the parent's prompt added the flag; 20
+   workers and the owner's MongoDB (10 GB) filled RAM and swap, the kernel
+   killed five Chrome tabs and VS Code but never a worker, and the laptop
+   hung for 30 minutes until it was restarted.
+3. Healic 001/T10 (2026-12-01), fetching the FHIR validator and its
+   packages.
+4. Healic 001/T1 (2026-12-01): the error's first lines named Bitbucket's
+   move, while a session on 30 Nov blamed the SSH agent and its handoff
+   passed that on.
+5. 2026-11-28: an Android phone's udev rule failed from `!`, then went in
+   through `pkexec`.

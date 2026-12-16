@@ -65,6 +65,7 @@ A practice earns its place here by being learned the hard way on a real
 project, not by sounding correct. When something in a project repo turns out
 to generalise, it moves up (`practices/learning-loop.md`). Keep each file short enough to read in full, and
 prefer deleting a rule that stopped paying over keeping it out of politeness.
+`tests/run.sh` checks the length (`learning-loop.md` → Short, and pruned).
 
 ## Licence
 MIT (`LICENSE`): use, copy and change it freely, keeping the notice.

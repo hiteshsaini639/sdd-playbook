@@ -30,9 +30,7 @@ Unit tests build a class with its dependencies mocked, so they never resolve
 the app's real dependency graph. A task that adds or changes a constructor
 dependency, or a module import, is verified by starting the app once, where
 the start touches nothing shared (a local database), and its task's `Verify:`
-names that start. Learned at Healic 001 (2026-12-04): T12 added a service to
-a builder's constructor without the `forwardRef` its circular module needed.
-Every unit test was green, and the first real start failed in the sandbox run.
+names that start. [1]
 
 A local database is not enough to make a start touch nothing shared. The
 app may also listen on message queues, or reach mail, storage or a partner,
@@ -40,10 +38,7 @@ through settings in the same env file. Before the first boot, find each
 outside service the app starts with and switch it off for the run by an
 environment variable (the env file does not override one already set);
 while the app runs, list its connections (`ss -tnp`) and stop it at once if
-any goes beyond the machine. Learned at Healic 004/T8 (2026-12-10): a boot
-against the laptop's MongoDB also listened for about 20 seconds on 13
-shared dev SQS queues, through `.env.local`; it took no message, and earlier
-boots had done the same unseen.
+any goes beyond the machine. [2]
 
 ## Known red
 A check that is red on `main` for a reason outside the task (missing local
@@ -53,9 +48,7 @@ to shrink: every entry is an open issue.
 
 A known red is fixed before a release build, never carried into one. A
 build server that runs the tests before it builds stops on it, even when a
-local build of the same commit, which runs none, went through. (CardiRehab,
-2026-12-14: the iOS 3.1.0 run on Codemagic stopped after its tests on a red
-filed three weeks before, which the Android bundle, built locally, never ran.)
+local build of the same commit, which runs none, went through. [3]
 
 ## CI before a merge
 One green CI run of the required checks is enough to merge. A run is
@@ -67,8 +60,7 @@ A branch cut from an older point, such as a release branch cut from
 `production`, lacks the test fixes `main` gained since. When its run is
 red on such a test alone, one whose issue is fixed on `main`, the red is
 that old flake, not the change's: one rerun at the owner's word, and no
-new issue. The release's record names it. Learned at CardiRehab's 062
-release (web #72, I491).
+new issue. The release's record names it. [4]
 
 When two pull requests in one repo both change `.github/workflows/`,
 the one merged second makes a workflow file neither branch holds. A
@@ -76,8 +68,7 @@ the one merged second makes a workflow file neither branch holds. A
 ("refusing to allow an OAuth App to create or update workflow"), even
 though its pushes went through. Merge the default branch into the
 second branch first and push that (git, not the API). Its run then
-tests the two changes together, and the merge writes nothing new.
-Learned at CardiRehab 069's web #76 after 068's #75 (2026-12-16).
+tests the two changes together, and the merge writes nothing new. [5]
 
 ## A test waits on the event, not the clock
 When writing a test that waits for something (a page loaded, a dialog
@@ -85,9 +76,8 @@ closed, a request answered), wait on that thing itself, with the runner's
 own limit as the only clock. Never a short fixed wait, and never the test
 library's default wait, chosen because it passed on an idle machine: a
 loaded machine or a CI runner misses it, and the next test fails on what
-the first left behind. Learned when three of one project's tests failed
-this way in one month, each fixed alone (CardiRehab I378, I510, I560). A
-fourth would make it a check (`machine-checks.md`).
+the first left behind. A fourth failure of this kind makes it a check
+(`machine-checks.md`). [6]
 
 The event must also be one the test can see change. Postgres reads
 `pg_stat_activity` once per transaction and keeps that snapshot, so a
@@ -95,17 +85,14 @@ test that polls it for "the other request is now waiting on my lock"
 asks from its own connection outside any transaction, never from the one
 holding the lock: from inside, the first poll's answer is the only one it
 will ever get, and the test passes only where the other request happens
-to arrive first (FruitFitz 018 `RISK_check_races_a_save`: green on the
-workstation, red on CI, 23 Nov).
+to arrive first. [7]
 
 ## Tests run in one time zone everywhere
 When setting up a repo's test scripts, pin the time zone they run in (`TZ`),
 the same on every workstation and in CI. A page that shows a time in the
 viewer's zone gives a different date at 04:00 in Kolkata than at 22:30 UTC, so
 a test that reads it passes where it was written and fails only in CI, after
-the whole feature has been built against it. Learned when FruitFitz 034's
-feature loop ran green in Asia/Kolkata and its pull request failed in UTC on a
-sign-off date (#50, I87, 27 Nov).
+the whole feature has been built against it. [8]
 
 ## Scripts are tested on the server's tools
 When a test image or container runs scripts that will run on a server, give
@@ -113,11 +100,7 @@ it the server's version of every tool those scripts call, not only of the one
 known to differ. A base image brings its own release's tools, and a newer
 release of the same tool can behave differently. Write the server's OS release
 and tool versions where the deploy is described, and have the image's build
-fail when a version is not the server's. Learned when CardiRehab 067's journal
-reader passed every test on the image's jq 1.7 and read nothing on preprod's
-jq 1.6. There, a `try` catches the `break` that `first(...)` stops with, so an
-answer meant to come once came once per entry. The image already pinned rclone
-to the server's version, but took jq from its base (067/T10a, 3 Dec).
+fail when a version is not the server's. [9]
 
 ## A form test saves the way a person does
 When testing a form whose boxes check what was typed only once they are left
@@ -125,9 +108,7 @@ When testing a form whose boxes check what was typed only once they are left
 press Save straight away. Enter, and a phone keyboard's Go, send the form with
 the focus still in the box, and a test helper's click on Save does not take it
 off either, so a test that leaves every box before saving never sees what a
-person sees. Learned when FruitFitz 034's change-the-shift dialog said nothing
-at all when `abc` was typed and Enter pressed, while its test, which left each
-box first, passed (034/T11's review, 26 Nov).
+person sees. [10]
 
 ## A check on a deployed environment gets no answer
 When a smoke or a check after a deploy times out with no answer at all,
@@ -135,9 +116,7 @@ not an error status, read the host's kernel log for that minute before
 blaming the check or the release. A virtual machine its host stops
 running freezes everything on it, and its kernel says so afterwards (an
 RCU stall, "rcu_sched kthread starved"). Then the check was right, the
-release is not at fault, and the host is the issue. Learned when a 60 s
-freeze right after a web deploy looked like the nginx reload's fault
-(CardiRehab I562).
+release is not at fault, and the host is the issue. [11]
 
 ## Known vulnerabilities in what ships
 Tests prove the code does what it should; they say nothing of the
@@ -148,12 +127,7 @@ versions are sent). Each high or critical finding is an issue before the
 release goes: bumped, or judged out of reach with the reason written.
 Between releases, read it on a schedule, since a library already deployed
 can be found vulnerable any day. A count a tool prints is not a reading:
-file it with each finding judged, or it sits. (CardiRehab, 7 Dec 2026: web's
-`npm install` had printed "108 vulnerabilities" in October, filed at S3
-unread (I345); about sixty features and a dozen production releases later
-the first reading, made for a regulator's file, found four critical
-findings in the backend's embedded Tomcat and twelve high in web's HTTP
-client, all of them already on production.)
+file it with each finding judged, or it sits. [12]
 
 ## Identities for tests
 Tests never create users by hand and never go looking for a token. The test
@@ -180,3 +154,39 @@ standing breach.
 - fast and full are green, or red only on the Known red list;
 - after a deploy, smoke is green;
 - the task records which checks it ran and their results.
+
+## Where these rules came from
+1. Healic 001 (2026-12-04): T12 added a service to a builder's constructor
+   without the `forwardRef` its circular module needed. Every unit test was
+   green, and the first real start failed in the sandbox run.
+2. Healic 004/T8 (2026-12-10): a boot against the laptop's MongoDB also
+   listened for about 20 seconds on 13 shared dev SQS queues, through
+   `.env.local`. It took no message, and earlier boots had done the same
+   unseen.
+3. CardiRehab, 2026-12-14: the iOS 3.1.0 run on Codemagic stopped after its
+   tests on a red filed three weeks before, which the Android bundle, built
+   locally, never ran.
+4. CardiRehab's 062 release (web #72, I491).
+5. CardiRehab 069's web #76, after 068's #75 (2026-12-16).
+6. Three of one project's tests failed this way in one month, each fixed
+   alone (CardiRehab I378, I510, I560).
+7. FruitFitz 018 `RISK_check_races_a_save`: green on the workstation, red
+   on CI (23 Nov).
+8. FruitFitz 034's feature loop ran green in Asia/Kolkata, and its pull
+   request failed in UTC on a sign-off date (#50, I87, 27 Nov).
+9. CardiRehab 067's journal reader passed every test on the image's jq 1.7
+   and read nothing on preprod's jq 1.6. There, a `try` catches the `break`
+   that `first(...)` stops with, so an answer meant to come once came once
+   per entry. The image already pinned rclone to the server's version, but
+   took jq from its base (067/T10a, 3 Dec).
+10. FruitFitz 034's change-the-shift dialog said nothing at all when `abc`
+    was typed and Enter pressed, while its test, which left each box first,
+    passed (034/T11's review, 26 Nov).
+11. A 60 s freeze right after a web deploy looked like the nginx reload's
+    fault (CardiRehab I562).
+12. CardiRehab, 7 Dec 2026: web's `npm install` had printed "108
+    vulnerabilities" in October, filed at S3 unread (I345). About sixty
+    features and a dozen production releases later, the first reading,
+    made for a regulator's file, found four critical findings in the
+    backend's embedded Tomcat and twelve high in web's HTTP client, all of
+    them already on production.

@@ -50,13 +50,21 @@ thing is the proof that it belongs here.
   what that agent reads: a child's rule in its prompt template or the
   implement skill, never only in a practice the parent reads. (16 Dec
   2026: four child rules had sat in `feature-loop.md` alone.)
-- **With its origin.** Each rule names the incident that taught it, in a
-  line ("Learned when…"). Then a rule that earned its place can be told
-  from one that only sounds right, and the cost of removing it is known.
-  A rule with no origin is a guess. Review it the next time it costs
-  something.
+- **With its origin.** Each rule names the incident that taught it. Then
+  a rule that earned its place can be told from one that only sounds
+  right, and the cost of removing it is known. A rule with no origin is a
+  guess. Review it the next time it costs something. In a practice, the
+  rule ends with `[n]` and the story is item n of the file's last section,
+  "Where these rules came from", so the rules read short and the stories
+  stay one look away.
 - **Short, and pruned.** A rule that has stopped paying is deleted. Clutter
-  hides the rules that matter.
+  hides the rules that matter. `tests/run.sh` holds each practice and
+  skill to its length, stories not counted: a new file to 1,200 words, a
+  longer one to a ceiling that only comes down. Run it before a commit to
+  the playbook; CI runs it on every push. A file over its length is
+  trimmed, has its stories moved to its list, or is split by the moment
+  each part is read. (16 Dec 2026: 4,619 lines had been added against 205
+  deleted, and the feature loop had reached 3,491 words.)
 
 ## A repeat is the real failure
 The first time a mistake happens, it is a lesson. When the same mistake

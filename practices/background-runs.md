@@ -27,7 +27,7 @@ reads them before its first long or background run.
 - **Before you hand back, stop every background shell and run you
   started, and say which.**
 
-## Where these came from
+## Where these rules came from
 - Foreground limit: FruitFitz 029, a full test of about ten minutes
   against a 600 s limit; two children handed back mid-run, one with its
   work uncommitted.

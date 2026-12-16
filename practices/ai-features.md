@@ -1,11 +1,9 @@
 # AI features
 
 How a product calls an AI model so that what it sends, what it gets back
-and what the answer may do are decided once. Learned on a shop's back
-office, where the AI drafts a goal's steps for the owner to accept, and on
-a small trip app whose worker runs a skill headless over an inbox. Both
-reach Claude through the Claude CLI on the owner's own subscription: no
-billing to set up, quick to start, right for an owner-only first phase.
+and what the answer may do are decided once. [1] The Claude CLI on the
+owner's own subscription is right for an owner-only first phase: no
+billing to set up, quick to start.
 
 ## Look for it in every feature
 Almost every app has a step a model can take off someone's hands: a photo
@@ -179,3 +177,9 @@ small, known group.
   from the child; the folder is empty at the start and gone at the end.
 - Show they bite: give the child the server's environment, or misread the
   allowance reply, and each goes red.
+
+## Where these rules came from
+1. A shop's back office, where the AI drafts a goal's steps for the owner
+   to accept, and a small trip app whose worker runs a skill headless over
+   an inbox. Both reach Claude through the Claude CLI on the owner's own
+   subscription.
