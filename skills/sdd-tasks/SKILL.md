@@ -18,7 +18,11 @@ it first; where it and this file differ, it wins.
      dropped), so no test passes on data production never has (the records app's
      005/T7: T2's fake `getById` returned the whole record, the real one
      drops the clinic and creator the edit hook needed; only T7's compile
-     error found it); a test of
+     error found it); a record the test deletes, edits or moves is put in
+     that state the way the product's own route puts it (the records
+     app's 005/T11: every "deleted reading" test set `deletedAt`, but the
+     app deletes a reading by removing its marker, and only the drift
+     audit found that shape untested); a test of
      where something sits bounds it on both sides (after this heading and
      before the next one), not on one. (Life-app 008, 22 Nov 2026: a text
      helper read every tag as a space, so no correct markup could meet the
