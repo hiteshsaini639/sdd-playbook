@@ -14,9 +14,9 @@ and the drift audit (`feature-loop.md` → After the last task).
 |---|---|
 | A commit subject is `type(scope): message` or `type: message` | `commit-msg`, every repo |
 | A commit that changes product code names its task (`012/T4`) | `commit-msg`, product repos and a single repo's code folders; on every machine, CI on each pull request (`templates/ci-commit-check.yml`, through the product repo's own spec) |
-| A tick records a sha on its task's `Shas:` line, or `none (<why no commit>)`, and no placeholder beside it (`SPECSHA`, `<sha>`, `TODO`: the records app's 002/T1 ticked `backend 1a4d54ef; spec repo SPECSHA`, and the one real sha let it pass). Any `<…>` on that line reads as a placeholder, so a result written there names a pattern without angle brackets (`MRN- and the patient id`, not `MRN-<patientId>`; the records app's 003/T8) | `commit-msg`, the spec repo |
+| A tick records a sha on its task's `Shas:` line, or `none (<why no commit>)`, and no placeholder beside it (`SPECSHA`, `<sha>`, `TODO`) [1]. Any `<…>` on that line reads as a placeholder, so a result written there names a pattern without angle brackets (`MRN- and the patient id`, not `MRN-<patientId>`) | `commit-msg`, the spec repo |
 | No sweeping stage (`git add -A`, `git commit -a`), no `--no-verify` | the Claude Code guard |
-| No wait loop (`while`, `until`) over `pgrep -f` or `pkill -f`: it matches its own shell and never ends | the Claude Code guard, which skips heredoc bodies and single-quoted text, so a doc or a message that names the rule passes (the health app's 068/T6, 2026-12-09: broken again after the child prompt said it; its first version refused the commit that documented it) |
+| No wait loop (`while`, `until`) over `pgrep -f` or `pkill -f`: it matches its own shell and never ends | the Claude Code guard, which skips heredoc bodies and single-quoted text, so a doc or a message that names the rule passes [2] |
 | A constitution rule code can break (an enum stored by ordinal, a client list restating the server's) | a test or lint in that product repo, under its **Checks** |
 | Nothing merges into `main` with a red check | the host's branch protection |
 
@@ -38,8 +38,7 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   repo. `link.sh` gives instead the line that chains the check from the
   repo's own `commit-msg`, by a path from the repo to the playbook that
   is the same on every machine. It goes in through the repo's own spec;
-  until then the commit check is off there. Learned setting up the
-  records app's backend (30 Nov 2026), before the link was made.
+  until then the commit check is off there [3].
 - A repo running the commit check with no role is refused, with the fix:
   the hook runs only where it was linked, so a missing role is a set-up
   gone wrong. A repo the playbook does not govern says so:
@@ -53,18 +52,12 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   a machine that turned the memory ceiling on (`machine/install.sh`), it
   also refuses a test run, lint, type check, build, or commit whose husky
   hook runs them, unless it runs through `machine/capped` (`machines.md` →
-  Memory and network on a laptop). The cap on Jest's workers
-  was written down at the records app's 001/T1, and still a parent's prompt doubled
-  the flag at 006/T1 (2026-12-16): Jest started 20 workers and the laptop
-  hung for 30 minutes. A session that started before the guard was
+  Memory and network on a laptop) [4]. A session that started before the guard was
   installed does not have it until it restarts.
 - **A hook that `link.sh` installs runs in every project, on every machine
   its people use** (a Mac, a cloud session, a colleague's desktop). A rule
   that holds for one machine alone is turned on by that machine
-  (`machine/install.sh`), never by the project. Learned before the
-  playbook was first shared (2026-12-16): the memory guard refused every
-  test run outside `capped`, and `capped` on a Mac read no free memory,
-  waited 10 minutes and refused.
+  (`machine/install.sh`), never by the project [5].
 - A **session start** beside it in `.claude/settings.json` fetches
   `playbook/` if the clone lacks it and re-runs `link.sh`, quietly. So a
   fresh clone, a cloud session's among them, links itself when Claude
@@ -75,9 +68,11 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   once.
 - **The hooks are tested** (`tests/hooks.test.py`, in `tests/run.sh` and
   CI): a case for each rule, with the command that taught it. A change to
-  a hook adds its case and shows the case fails without the change. The
-  first run (16 Dec 2026) found a wait loop with an option before `-f`
-  (`pkill -0 -f jest`) passing the guard.
+  a hook adds its case and shows the case fails without the change [6].
+- **A check a git hook runs drops git's variables before it runs git
+  anywhere else** (`git rev-parse --local-env-vars`). A hook inherits
+  `GIT_DIR` and `GIT_INDEX_FILE`, so a `git init` in a temp folder lands
+  in the hook's repo [7].
 
 ## Rules
 - **A refusal names the rule and the fix.** One that only says "invalid"
@@ -98,6 +93,27 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   for that repository: GitHub gives a private repository of a free personal
   account neither rulesets nor branch protection (`gh api
   repos/<owner>/<repo>/rules/branches/<branch>` answers 403). Then the gate
-  is the step that deploys, with a runbook step before the merge. Learned
-  when the health app's 062 planned a ruleset its account could not have
-  (2026-11-22).
+  is the step that deploys, with a runbook step before the merge [8].
+
+## Where these rules came from
+1. The records app's 002/T1 ticked `backend 1a4d54ef; spec repo SPECSHA`,
+   and the one real sha let it pass. Its 003/T8 wrote `MRN-<patientId>`
+   as a result on that line.
+2. The health app's 068/T6 (2026-12-09): the wait loop came back after the
+   child prompt said it. The guard's first version refused the commit
+   that documented it.
+3. Setting up the records app's backend (30 Nov 2026), before the link
+   was made.
+4. The cap on Jest's workers was written down at the records app's 001/T1,
+   and still a parent's prompt doubled the flag at 006/T1 (2026-12-16):
+   Jest started 20 workers and the laptop hung for 30 minutes.
+5. Before the playbook was first shared (2026-12-16): the memory guard
+   refused every test run outside `capped`, and `capped` on a Mac read no
+   free memory, waited 10 minutes and refused.
+6. The hook tests' first run (16 Dec 2026) found a wait loop with an
+   option before `-f` (`pkill -0 -f jest`) passing the guard.
+7. The hook tests on their first day (16 Dec 2026): run by the pre-commit
+   hook in a linked worktree, they marked the playbook's checkout bare and
+   staged a file in another session's index.
+8. The health app's 062 planned a ruleset its account could not have
+   (2026-11-22).
