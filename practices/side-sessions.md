@@ -26,6 +26,13 @@ local database, global settings.
   records app, 2026-12-16: a spec edit failed, the `;`-chained commit went ahead with
   one file, and the `--amend` that followed rewrote the 005 session's
   "tick T13" instead; the reflog gave its commit back.)
+- **A pipe breaks the chain.** `git merge … | tail -1 && git push` pushes
+  after a failed merge: a pipe exits with its last command's status. A
+  step whose failure must stop the next runs unpiped, or under
+  `set -o pipefail`. Before a push, look at what it sends:
+  `git log origin/main..main`. (The playbook, 2026-12-16: a merge failed
+  on another session's new commit, and the push went ahead and sent that
+  commit unread.)
 - **Its own files.** Files the other session edits (its feature's
   folder, the maps it updates, the issue index, the release tracker) are
   touched only with care: pull first, commit small, and never while it is
