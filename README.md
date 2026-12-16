@@ -13,6 +13,7 @@ Consumed as a git submodule at `playbook/` in a project's spec repo.
 - `practices/decision-levels.md` — where a decision goes, by blast radius
 - `practices/agent-delegation.md` — which model does what, and why
 - `practices/feature-loop.md` — a parent running every task through fresh children, then one review
+- `practices/background-runs.md` — a long or background run: how to wait on it and how to stop it, pasted into every child's prompt
 - `practices/issue-log.md` — filing what you found but weren't asked to fix
 - `practices/token-budgets.md` — making a large codebase cheap to navigate
 - `practices/multi-repo-sdd.md` — one spec repo governing several code repos; the playbook's pin pushed and kept current

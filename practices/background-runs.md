@@ -1,0 +1,43 @@
+# Long and background runs
+
+An agent that starts something it cannot watch must know how it will wait
+for it and how it will stop it. Each rule below was broken once, by a
+session that reported done while its run went on, or waited forever. The
+feature loop pastes the Rules into every child's prompt
+(`feature-loop.md` → What the parent hands the child); any other session
+reads them before its first long or background run.
+
+## Rules
+- **Foreground first.** A long command runs in the foreground with a
+  generous timeout and its output to a file. Read the file's totals and
+  failures, and more of it only for a failure you are fixing.
+- **Past the tool's foreground limit, in the background, waited on by its
+  pid.** Start it with its output to a file, then wait with short
+  foreground checks of `kill -0 <pid>`. Never hand back while a run of
+  your own is still going.
+- **Never wait behind a loop over `pgrep -f` or `pkill -f`.** Its pattern
+  matches the loop's own shell, so it never ends.
+- **A background run names its folder in the command:**
+  `npm --prefix backend test > log &`, or `(cd backend && npm test) > log &`.
+  In `cd backend && npm test &` the `&` takes the `cd` with it, and the
+  next command runs in the old folder.
+- **A server is stopped by its own pid:** the one listening on its port
+  (`ss -ltnp`), or the one its start-up line prints. `$!` is the shell or
+  wrapper that launched it; killing that leaves the server running.
+- **Before you hand back, stop every background shell and run you
+  started, and say which.**
+
+## Where these came from
+- Foreground limit: FruitFitz 029, a full test of about ten minutes
+  against a 600 s limit; two children handed back mid-run, one with its
+  work uncommitted.
+- `pgrep -f`: CardiRehab 065 (7 Dec 2026), a child handed back with two
+  such loops running. At 068/T6 (9 Dec) a child wrote one again with the
+  rule in its prompt, so the Bash guard now refuses one
+  (`machine-checks.md`).
+- The folder: Healic 003/T3, a check ran from the spec repo and failed on
+  a missing `package.json`.
+- The server: Healic 003/T9, the app ran a minute longer against the
+  database after `kill $!`.
+- Stop what you started: one child's three wait loops ran for 85 minutes
+  unnoticed (`feature-loop.md` → After each child).

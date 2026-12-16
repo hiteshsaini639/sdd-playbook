@@ -3,12 +3,17 @@
 One laptop does the work and goes everywhere. A spare machine, if there is
 one, helps only when someone has just made sure it is ready. What each
 machine may run for a project's checks and feature loops: → Each
-machine's limits, below; what a row holds and how a loop uses it:
-`feature-loop.md` → Machine limits.
+machine's limits, below; how a loop uses a row: `feature-loop.md` →
+Machine limits.
 
 ## Each machine's limits
 One row a machine. A machine not listed takes the last row until its owner
-gives it one.
+gives it one. **How to tell it**: its `hostname`, or its core count
+(`nproc`) where the name is not known. **Checks**: low priority
+(`nice -n 19`) and one at a time, or full priority with the slow checks
+side by side once the cheap ones pass. **Loops at once**: how many
+feature loops may run on it together, each in its own worktree, and the
+lock any shared thing is taken behind.
 
 | Machine | How to tell it | Checks | Loops at once |
 |---|---|---|---|

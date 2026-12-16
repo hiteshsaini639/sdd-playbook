@@ -46,6 +46,12 @@ Read it first; where it and this file differ, it wins.
    theirs. (Healic 004/T11, 10 Dec 2026: a child stashed its fix in a
    worktree, on top of the owner's five stashes from other branches.)
 6. If red: show the failure and stop. Do not "fix forward" into the next task.
+   One red is yours to fix: an older feature's test that states the old
+   truth your task changes (a menu list, a count). Update its expected
+   value to the new truth; never narrow the assertion (a `slice`, a
+   dropped item) so it no longer checks the whole, which turns it green
+   and blind at once. (FruitFitz 018/T10 sliced two menu tests to their
+   first three entries when it added a menu item.)
 7. If green, commit in each product repo the task touched:
    `<type>(NNN/Tn): <msg> [<ids>]`
    Then in this repo: tick the checkbox, record one sha per repo on the

@@ -46,7 +46,10 @@ thing is the proof that it belongs here.
   person about to repeat the mistake reads it first. Put it where that
   moment already sends them: the router's row, a template, a checklist, a
   skill's step. Then name the moment in the lesson itself ("before adding
-  a role…", "when a screen shows a list…").
+  a role…", "when a screen shows a list…"). A rule for an agent goes in
+  what that agent reads: a child's rule in its prompt template or the
+  implement skill, never only in a practice the parent reads. (16 Dec
+  2026: four child rules had sat in `feature-loop.md` alone.)
 - **With its origin.** Each rule names the incident that taught it, in a
   line ("Learned when…"). Then a rule that earned its place can be told
   from one that only sounds right, and the cost of removing it is known.

@@ -13,6 +13,7 @@ Read the one practice you need. Do not read all of them.
 | Recording a decision | `practices/decision-levels.md` |
 | Handing work to an agent | `practices/agent-delegation.md` |
 | Running a whole feature's tasks | `practices/feature-loop.md` |
+| Running a long command, a test suite or a server, or anything in the background | `practices/background-runs.md` |
 | Found a problem outside your task | `practices/issue-log.md` |
 | Working in a big codebase | `practices/token-budgets.md` |
 | Setting up a spec repo | `practices/multi-repo-sdd.md` |
