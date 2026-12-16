@@ -19,6 +19,13 @@ local database, global settings.
 - **Stage by path.** Never `git add -A` or `git commit -a` in a shared
   checkout: it sweeps up the other session's work. Leave its untracked
   files alone.
+- **Never amend, rebase or reset a commit in a shared checkout.** The
+  other session may have committed since your last one, so `HEAD` is
+  then its commit: fix yours with a new commit. Chain a commit to the
+  edit it records with `&&`, so a failed edit commits nothing. (the
+  records app, 2026-12-16: a spec edit failed, the `;`-chained commit went ahead with
+  one file, and the `--amend` that followed rewrote the 005 session's
+  "tick T13" instead; the reflog gave its commit back.)
 - **Its own files.** Files the other session edits (its feature's
   folder, the maps it updates, the issue index, the release tracker) are
   touched only with care: pull first, commit small, and never while it is
