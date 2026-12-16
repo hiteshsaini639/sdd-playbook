@@ -24,6 +24,12 @@ reads them before its first long or background run.
 - **A server is stopped by its own pid:** the one listening on its port
   (`ss -ltnp`), or the one its start-up line prints. `$!` is the shell or
   wrapper that launched it; killing that leaves the server running.
+- **A watch on a log is first run over the lines already in it.** Before
+  you rely on a filter (`grep`, `awk`, a script) to tell you when
+  something happens, feed it the log as it stands and see it print the
+  lines you expect. A filter that matches nothing is silent, and silence
+  reads as "nothing happened yet". Parse structured logs as JSON rather
+  than match their text: spacing and key order are not yours to assume.
 - **Before you hand back, stop every background shell and run you
   started, and say which.**
 
@@ -39,5 +45,10 @@ reads them before its first long or background run.
   a missing `package.json`.
 - The server: the records app's 003/T9, the app ran a minute longer against the
   database after `kill $!`.
+- The log watch: the clinics app's dev demo (16 Dec 2026). A grep for
+  `"message":"M2_` missed every line, because the log writes
+  `"message": "M2_…"`. The watch stayed silent through ABDM's link
+  confirmation and two data requests, and the owner waited on it for
+  15 minutes.
 - Stop what you started: one child's three wait loops ran for 85 minutes
   unnoticed (`feature-loop.md` → After each child).
