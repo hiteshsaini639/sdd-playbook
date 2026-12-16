@@ -12,7 +12,7 @@ gives it one.
 
 | Machine | How to tell it | Checks | Loops at once |
 |---|---|---|---|
-| The laptop you carry | `hostname` is `lenovo` (22 cores, 30 GB) | No load limit (the owner, 2026-11-20): full priority, no `nice`; the slow checks side by side once the cheap ones pass; a build with no heap cap. **Memory is its limit, not load:** a test runner capped to what free memory holds, `free -g` first (below) | No limit for load; only what their checkouts would share (`feature-loop.md` → Machine limits) |
+| The laptop you carry | `hostname` is `lenovo` (22 cores, 30 GB) | No load limit (the owner, 2026-11-20): full priority, no `nice`; the slow checks side by side once the cheap ones pass; a build with no heap cap. **Memory is its limit, not load:** every heavy run through `machine/capped`, its memory ceiling, and a test runner capped to what free memory holds (below) | No limit for load; only what their checkouts would share (`feature-loop.md` → Machine limits) |
 | Any other | not listed | The strictest: `nice -n 19`, one heavy command at a time, `free -m` before a full check or a build, a build's heap capped | One |
 
 ### Memory and network on the laptop
@@ -27,6 +27,24 @@ gives it one.
   `jest --onlyChanged` started 21 workers, filled RAM and swap, and the
   kernel killed one of the owner's Chrome tabs, a python3 and two workers;
   the hook then hung on its lost worker.
+- **Every heavy run goes under a memory ceiling:** `playbook/machine/capped
+  <command>` (`--cpus 5` for a commit whose hook runs tests). It runs the
+  command in a systemd user scope with `MemoryMax` (what is free less
+  3 GB, at most 12 GB) and no swap, and waits while less than 4 GB would
+  be left. Past the ceiling the kernel stops that command alone. Without
+  one, the kernel's OOM killer picks Chrome's tabs first (they have the
+  highest `oom_score_adj`), swap fills, and the machine stops answering.
+  The hook `guard-heavy.py` refuses a heavy run without it
+  (`machine-checks.md` → The hooks).
+- **Never add a flag the script already passes.** `npm test --
+  --maxWorkers=4`, when `test` is `jest --maxWorkers='20%'`, hands Jest
+  the flag twice, and Jest reads the pair as 20 workers.
+  `npx jest --showConfig | grep maxWorkers` shows what it took. Call
+  the tool itself with your flags, or run the script as it is. Learned
+  at Healic 006/T1 (2026-12-16): the parent's prompt added the flag; 20
+  workers and the owner's MongoDB (10 GB) filled RAM and swap, the
+  kernel killed five Chrome tabs and VS Code but never a worker, and the
+  laptop hung for 30 minutes until it was restarted.
 - **On the owner's Jio Wi-Fi the laptop has no IPv4 route.** Hosts with
   IPv4 only (github.com, nrces.in, packages.fhir.org, tx.fhir.org) time
   out. Reach one through the ISP's NAT64:

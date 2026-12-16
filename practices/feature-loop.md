@@ -37,6 +37,12 @@ governing documents by section and test output by its summary
 (`token-budgets.md` → Other levers). The child should never need
 to read the parent's conversation.
 
+The check commands in the prompt are the project's own, copied as they
+stand (its Checks), each through the machine's memory ceiling where the
+machine has one (`machines.md`). The parent adds no flag of its own: at
+Healic 006/T1 it wrote `npm test -- --maxWorkers=4` for a script that
+already passed `--maxWorkers`, Jest took 20 workers, and the laptop hung.
+
 The prompt also says how to wait: a long command runs in the foreground,
 with a generous timeout and its output to a file, never behind a loop over
 `pgrep -f` or `pkill -f`, whose pattern matches the loop's own shell, so it

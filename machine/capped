@@ -1,0 +1,68 @@
+#!/bin/bash
+# Runs one heavy command (a test run, a lint, a build, a commit whose hook
+# runs tests) under a memory ceiling, so that going past it stops the
+# command and never the machine. The practice: playbook/practices/machines.md
+# -> Memory and network on the laptop.
+#
+#   capped [--cpus N] [--max G] <command> [args...]
+#
+# --cpus N   Node in the command sees N CPUs (a preload), so a tool that
+#            sizes itself by cores (a husky hook's `jest --onlyChanged`)
+#            starts N-1 workers. Use it for a commit: `capped --cpus 5 git commit …`.
+# --max G    the ceiling in GB. Default: what is free now less 3 GB, at most
+#            12 GB. Below 4 GB it waits for memory (up to 10 minutes), then
+#            gives up with exit 75 and says so.
+#
+# The ceiling is a systemd user scope with MemoryMax and no swap: past it
+# the kernel stops the command at once, instead of the whole machine
+# swapping for half an hour (Healic 006/T1, 2026-12-16).
+# Where systemd-run is missing, it runs the command as it is and says so.
+set -u
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+cpus=""; max=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --cpus) cpus="$2"; shift 2 ;;
+    --max) max="$2"; shift 2 ;;
+    --) shift; break ;;
+    *) break ;;
+  esac
+done
+[ $# -gt 0 ] || { echo "usage: capped [--cpus N] [--max G] <command> [args...]" >&2; exit 2; }
+
+if [ -n "$cpus" ]; then
+  export CAP_CPUS="$cpus"
+  export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--require $here/cap-cpus.js"
+fi
+
+free_gb() { awk '/^MemAvailable:/ {printf "%d", $2/1048576}' /proc/meminfo; }
+
+if [ -z "$max" ]; then
+  waited=0
+  while :; do
+    avail=$(free_gb)
+    max=$(( avail - 3 )); [ "$max" -gt 12 ] && max=12
+    [ "$max" -ge 4 ] && break
+    if [ "$waited" -ge 600 ]; then
+      echo "capped: only ${avail} GB free after 10 minutes; not starting \`$1\`. Close something, or ask the owner." >&2
+      exit 75
+    fi
+    [ "$waited" -eq 0 ] && echo "capped: only ${avail} GB free; waiting for memory before \`$1\`…" >&2
+    sleep 30; waited=$(( waited + 30 ))
+  done
+fi
+
+if ! command -v systemd-run >/dev/null 2>&1; then
+  echo "capped: no systemd-run here; running \`$1\` with no memory ceiling" >&2
+  exec "$@"
+fi
+
+echo "capped: \`$1\` may use ${max} GB" >&2
+systemd-run --user --scope --quiet --collect \
+  -p MemoryMax="${max}G" -p MemorySwapMax=0 -- "$@"
+code=$?
+if [ "$code" -eq 137 ] || [ "$code" -eq 143 ]; then
+  echo "capped: \`$1\` was stopped (exit $code), most likely at its ${max} GB ceiling." \
+       "Run fewer workers or a smaller part; do not raise the ceiling past what is free." >&2
+fi
+exit "$code"
