@@ -28,11 +28,13 @@ local database, global settings.
   "tick T13" instead; the reflog gave its commit back.)
 - **A pipe breaks the chain.** `git merge … | tail -1 && git push` pushes
   after a failed merge: a pipe exits with its last command's status. A
-  step whose failure must stop the next runs unpiped, or under
-  `set -o pipefail`. Before a push, look at what it sends:
-  `git log origin/main..main`. (The playbook, 2026-12-16: a merge failed
-  on another session's new commit, and the push went ahead and sent that
-  commit unread.)
+  step whose failure must stop the next is chained unpiped, with `&&`.
+  `set -e` at the top of Claude Code's Bash command does nothing; inside
+  `bash -c 'set -euo pipefail; …'` it works. Before a push, look at what
+  it sends: `git log origin/main..main`. (The playbook, 2026-12-16: a
+  merge failed on another session's new commit, and the push went ahead
+  and sent that commit unread. Later that day a `set -e` command went on
+  past a failed check.)
 - **Its own files.** Files the other session edits (its feature's
   folder, the maps it updates, the issue index, the release tracker) are
   touched only with care: pull first, commit small, and never while it is

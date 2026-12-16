@@ -11,6 +11,16 @@ import subprocess
 import sys
 import tempfile
 
+# Run as a pre-commit hook, this inherits the variables by which git tells
+# a hook where its repo is (GIT_DIR, GIT_INDEX_FILE, ...). Left set, every
+# `git init` and `git add` below lands in that repo: from a linked worktree
+# they marked the playbook's checkout bare and staged src/a.ts in another
+# session's index (16 Dec 2026). They go before any git runs.
+LOCAL_ENV = subprocess.run(['git', 'rev-parse', '--local-env-vars'],
+                           capture_output=True, text=True).stdout.split()
+for name in LOCAL_ENV:
+    os.environ.pop(name, None)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GUARD_GIT = ROOT / 'hooks/claude/guard-git.py'
 GUARD_HEAVY = ROOT / 'hooks/claude/guard-heavy.py'
@@ -234,6 +244,24 @@ def link_cases(work):
           'own spec: ' not in run(spec, 'spec', 'web').stdout)
 
 
+def as_a_hook_runs_it(work):
+    """The whole suite, with git's variables set as a hook in a linked
+    worktree has them, leaves that repo as it was."""
+    repo = work / 'hooked'
+    repo.mkdir()
+    git(repo, 'init', '-q')
+    (repo / 'kept.md').write_text('x\n')
+    git(repo, 'add', 'kept.md')
+    before = (git(repo, 'config', '--list', '--local').stdout, git(repo, 'ls-files', '--stage').stdout)
+    gitdir = git(repo, 'rev-parse', '--absolute-git-dir').stdout.strip()
+    env = dict(os.environ, GIT_DIR=gitdir, GIT_INDEX_FILE=gitdir + '/index',
+               SDD_HOOKS_TEST_NESTED='1')
+    run = subprocess.run([sys.executable, __file__], cwd=repo, env=env, capture_output=True, text=True)
+    after = (git(repo, 'config', '--list', '--local').stdout, git(repo, 'ls-files', '--stage').stdout)
+    expect('run as a hook: the suite passes', run.returncode, 0)
+    expect('run as a hook: the hook\'s repo keeps its config and index', 0 if after == before else 1, 0)
+
+
 def main():
     with tempfile.TemporaryDirectory() as t:
         work = pathlib.Path(t)
@@ -249,6 +277,8 @@ def main():
                    guard(GUARD_HEAVY, command, cwd, home), want)
         commit_msg_cases(work)
         link_cases(work)
+        if not os.environ.get('SDD_HOOKS_TEST_NESTED'):
+            as_a_hook_runs_it(work)
     for f in failures:
         print(f)
     print(f'hooks: {cases - len(failures)} of {cases} cases as wanted')
