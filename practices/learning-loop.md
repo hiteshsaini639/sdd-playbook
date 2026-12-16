@@ -59,7 +59,8 @@ thing is the proof that it belongs here.
   stay one look away. The playbook is public: a story names a client's
   project by a neutral label ("the health app"), never by its name, and
   names no host, address or person. `tests/run.sh` refuses the private
-  words a machine lists in `~/.config/sdd-playbook/private-words`.
+  words a machine lists in `~/.config/sdd-playbook/private-words`, and
+  the commit-msg hook in a project's `playbook/` refuses them in a message.
 - **Short, and pruned.** A rule that has stopped paying is deleted. Clutter
   hides the rules that matter. `tests/run.sh` holds each practice and
   skill to its length, stories not counted: a new file to 1,200 words, a

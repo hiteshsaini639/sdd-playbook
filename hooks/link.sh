@@ -81,19 +81,24 @@ check_pin() {
   return 0
 }
 
-# A lesson is committed in playbook/ itself: the playbook's own checks
-# (tests/run.sh: each file's length, no private word) run before each
-# commit there. A pre-commit hook playbook/ already has is left alone.
+# A lesson is committed in playbook/ itself: the playbook's own checks run
+# there, tests/run.sh before each commit (each file's length, no private
+# word) and tests/private-words.py on its message. A hook playbook/ already
+# has is left alone.
 link_playbook_checks() {
-  local hooks
-  [ -x playbook/tests/run.sh ] || return 0
+  local hooks hook script
   hooks="$(git -C playbook rev-parse --path-format=absolute --git-path hooks 2>/dev/null)" || return 0
-  if [ -e "$hooks/pre-commit" ] || [ -L "$hooks/pre-commit" ]; then
-    return 0
-  fi
-  mkdir -p "$hooks"
-  ln -s "$(pwd)/playbook/tests/run.sh" "$hooks/pre-commit"
-  echo "playbook checks linked: they run before each commit in playbook/"
+  for pair in pre-commit:run.sh commit-msg:private-words.py; do
+    hook="${pair%%:*}" script="${pair#*:}"
+    [ -x "playbook/tests/$script" ] || continue
+    if [ -e "$hooks/$hook" ] || [ -L "$hooks/$hook" ]; then
+      continue
+    fi
+    mkdir -p "$hooks"
+    ln -s "$(pwd)/playbook/tests/$script" "$hooks/$hook"
+    echo "playbook check linked: tests/$script runs as $hook in playbook/"
+  done
+  return 0
 }
 
 check_pin

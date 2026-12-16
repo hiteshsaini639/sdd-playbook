@@ -49,7 +49,8 @@ playbook current.
 - Skills: delete their links in `.claude/skills/`.
 - Hooks: remove the playbook's entries from `.claude/settings.json`; in
   each repo, delete the `commit-msg` link from its git hooks folder and
-  run `git config --unset sdd.role`.
+  run `git config --unset sdd.role`; in `playbook/`, delete the
+  `pre-commit` and `commit-msg` links.
 - Mods: `CLAUDE_CONFIG_DIR=<account folder> claude plugin uninstall <mod>`
   for each account, and delete `~/.local/bin/claude-pick`.
 - Machine: `claude-notify --uninstall`; `playbook/machine/workspaces.sh
