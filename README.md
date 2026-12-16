@@ -1,10 +1,66 @@
 # sdd-playbook
 
-General practice for building software products, extracted from real projects
-and reused across them. Nothing project-specific lives here — if it names a
-company, a stack version, or a feature, it belongs in that project's repo.
+An opinionated playbook for building production software with AI coding
+agents: a spec before code, one task per agent, checks that refuse a broken
+rule, and every lesson written where the next session will read it. Learned
+on real projects and reused across them. Only the general rules live here,
+each with the story that taught it; a project's own rules live in that
+project's repo.
 
 Consumed as a git submodule at `playbook/` in a project's spec repo.
+
+## Start here
+**Who it is for.** One owner or a small team building with Claude Code,
+with product code in one or more repos and a spec repo above them
+(`practices/multi-repo-sdd.md`). It is one person's working method, made
+general: not a supported framework, and not tool-neutral. The skills and
+hooks are Claude Code's, and `machine/` is for a Linux laptop with GNOME
+and systemd. Take what fits.
+
+**What it needs.** git, bash, python3 and Claude Code.
+
+**Set up a project**, from the spec repo's root (the whole checklist:
+`practices/new-project.md`):
+```
+git submodule add https://github.com/hiteshsaini639/sdd-playbook playbook
+playbook/skills/link.sh                          # the skills, linked into .claude/skills/
+playbook/hooks/link.sh spec <product folder>...  # or: single <code folder>...
+```
+Then commit `.claude/`: the skill links, and the hooks in `settings.json`.
+
+**Optional, once per machine:**
+- `playbook/mods/install.sh <account>...`: the account band and
+  `claude-pick` for each Claude Code account on the machine. It also links
+  each account's `CLAUDE.md` to `~/.claude/CLAUDE.md`
+  (`practices/account-label.md`).
+- `playbook/machine/install.sh`: the lid rule (it asks for sudo),
+  keep-awake, pop-ups, fixed workspaces and the memory ceiling
+  (`practices/machines.md`).
+
+**The first feature.** `/sdd-spec <slug>`, then `/sdd-plan`, `/sdd-tasks`,
+and `/sdd-feature` to run every task (or `/sdd-implement` for one). The
+last task is the drift audit, `/sdd-drift`. Why each stage waits for the
+one before: `practices/spec-driven-development.md`.
+
+**Keeping it current:** `practices/multi-repo-sdd.md` → Keeping the
+playbook current.
+
+**Taking it out.**
+- Skills: delete their links in `.claude/skills/`.
+- Hooks: remove the playbook's entries from `.claude/settings.json`; in
+  each repo, delete the `commit-msg` link from its git hooks folder and
+  run `git config --unset sdd.role`.
+- Mods: `CLAUDE_CONFIG_DIR=<account folder> claude plugin uninstall <mod>`
+  for each account, and delete `~/.local/bin/claude-pick`.
+- Machine: `claude-notify --uninstall`; `playbook/machine/workspaces.sh
+  undo`; `systemctl --user disable --now claude-keep-awake`; then delete
+  `~/.config/systemd/user/claude-keep-awake.service`, the
+  `claude-keep-awake` and `claude-notify` links in `~/.local/bin/`,
+  `~/.config/sdd-playbook/memory-ceiling`, and, with sudo,
+  `/etc/systemd/logind.conf.d/lid-on-charger.conf`.
+
+**Changing it.** A rule earns its place on a real project first (How this
+grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 
 ## Contents
 - `practices/spec-driven-development.md` — the loop, and why code never leads

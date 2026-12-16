@@ -77,8 +77,8 @@ building such a job:
   kind from a record's own logger and the start of its text, on its
   first line, never from words found anywhere in a line. A record's text
   can quote a caller's value (a refused header, a bad parameter), and
-  that value can hold any words, with no line break needed. (CardiRehab
-  067's security review, 1 Dec 2026: an `Accept` header quoted in a 406
+  that value can hold any words, with no line break needed. (the health app's
+  067 security review, 1 Dec 2026: an `Accept` header quoted in a 406
   warning added a false start and version to the digest, after the
   records had closed the line-break path.)
 - **What is not a record is named as such**, never read as one. Output
@@ -92,7 +92,7 @@ building such a job:
   them below WARN. Don't match on "connection reset" in a message: from a
   database or a mail server, that is a real error.
 
-Learned when CardiRehab's error mails (its 061) shipped reading a text log.
+Learned when the health app's error mails (its 061) shipped reading a text log.
 A security review found that a request's value could forge an ERROR line,
 and so mail the owner anything (I556). The first digests also carried a
 closed video as an unhandled 500 (I419). Both are fixed in its 067, which

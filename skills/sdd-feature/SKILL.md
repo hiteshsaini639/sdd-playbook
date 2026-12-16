@@ -97,9 +97,9 @@ The practice: `playbook/practices/feature-loop.md` → After the last task.
    repo and the feature's range (`<base>..<head>`) as its target, and run
    the security review as a subagent with that repo, that range and the
    plan's security questions: `/security-review` diffs `origin/HEAD...`
-   here, and a spec repo with no remote fails it outright. (FruitFitz
-   029/T13 read an empty diff; Healic 003 failed on `origin/HEAD`, after
-   the practice already said so.)
+   here, and a spec repo with no remote fails it. (FruitFitz
+   029/T13 read an empty diff; the records app's 003 failed on `origin/HEAD` after
+   the practice said so.)
 2. **Sort the findings** as loop step 6 sorts a report: this feature's
    become a fix task you add to `tasks.md` and run like any other; older
    ones are filed as issues. One you judge wrong goes in the report with

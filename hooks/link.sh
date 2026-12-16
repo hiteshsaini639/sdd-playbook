@@ -81,7 +81,23 @@ check_pin() {
   return 0
 }
 
+# A lesson is committed in playbook/ itself: the playbook's own checks
+# (tests/run.sh: each file's length, no private word) run before each
+# commit there. A pre-commit hook playbook/ already has is left alone.
+link_playbook_checks() {
+  local hooks
+  [ -x playbook/tests/run.sh ] || return 0
+  hooks="$(git -C playbook rev-parse --path-format=absolute --git-path hooks 2>/dev/null)" || return 0
+  if [ -e "$hooks/pre-commit" ] || [ -L "$hooks/pre-commit" ]; then
+    return 0
+  fi
+  mkdir -p "$hooks"
+  ln -s "$(pwd)/playbook/tests/run.sh" "$hooks/pre-commit"
+  echo "playbook checks linked: they run before each commit in playbook/"
+}
+
 check_pin
+link_playbook_checks
 
 case "$mode" in
   spec)

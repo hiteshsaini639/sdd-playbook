@@ -187,21 +187,21 @@ machine only where their checkouts share nothing a test writes or holds;
 what they must share is taken in turn behind a lock the row names.
 
 ## Where these rules came from
-1. Healic 006/T1 (16 Dec 2026): the parent wrote `--maxWorkers=4` for a
+1. The records app's 006/T1 (16 Dec 2026): the parent wrote `--maxWorkers=4` for a
    script that already passed it; Jest took 20 workers and the laptop hung.
-2. FruitFitz 029/T1 ticked without the full tier. CardiRehab 064/T2 and
+2. FruitFitz 029/T1 ticked without the full tier. The health app's 064/T2 and
    T6a fixed a test after their full run and ticked on it. It came back at
-   Healic 002/T8 with the line in the prompt, so the trees are now compared.
+   the records app's 002/T8 with the line in the prompt, so the trees are now compared.
 3. Each rule there has its own origin in that file.
 4. One child's three wait loops ran for 85 minutes unnoticed.
-5. CardiRehab 064/T5: the parent saw no Maven process between two runs
+5. The health app's 064/T5: the parent saw no Maven process between two runs
    and messaged the child; it stopped its second full run, handed back
    uncommitted, and left a loop waiting on a file nothing would write.
-6. Healic 002/T6: a child stopped 13 minutes in and was found 7.5 hours
+6. The records app's 002/T6: a child stopped 13 minutes in and was found 7.5 hours
    later, when the owner said "go on". 002/T8: a resumed child was
    flagged at once, so silence counts from when the watchdog is armed.
 7. FruitFitz 029/T13: `/security-review` read the main folder's empty
-   diff. Healic 003: it failed on `origin/HEAD` after this file said so.
-8. Healic 001/T15: a fix task's text, not an AC, said a failure notice
+   diff. The records app's 003: it failed on `origin/HEAD` after this file said so.
+8. The records app's 001/T15: a fix task's text, not an AC, said a failure notice
    should name "the statuses known by then"; a failed push was reported
    `OK`.

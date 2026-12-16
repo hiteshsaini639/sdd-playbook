@@ -18,7 +18,7 @@ it first; where it and this file differ, it wins.
    and non-goals. Do not guess. When a question's options rest on how the
    code works today (a field exists, the data records who or where), read
    that one fact first, narrowly, or say in the question that it is
-   unchecked. Learned on Healic 001 (30 Nov 2026): two questions assumed
+   unchecked. Learned on the records app's 001 (30 Nov 2026): two questions assumed
    records had no title and all carried a clinic; the code showed a `name`
    field and no clinic, and one answer had to be taken back.
 5. Draft requirements in EARS form, numbered
@@ -46,7 +46,7 @@ it first; where it and this file differ, it wins.
    field of a format someone else defines (FHIR, an invoice schema, a
    partner's API) carries that format's rules for the field beside its
    options (required, invariants, profile), checked against its
-   validator where the project has one, so no answer breaks them. (Healic
+   validator where the project has one, so no answer breaks them. (the records app's
    002: the owner chose no end time for a booked follow-up, FHIR's app-2
    and app-3 refused it, and the answer was changed mid-build at T7.)
    Stop and show me.

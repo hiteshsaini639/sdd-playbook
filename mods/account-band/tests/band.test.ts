@@ -39,7 +39,7 @@ test('names a feature by its folder', async () => {
 })
 
 test('names the project by its remote, else its folder', async () => {
-  expect(projectOf('git@github.com-hitesh:fh-4-org/creative-display.git\n', '/x/main')).toBe('creative-display')
+  expect(projectOf('git@github.com-me:some-org/some-app.git\n', '/x/main')).toBe('some-app')
   expect(projectOf('', '/home/h/projects/fruitfitz/')).toBe('fruitfitz')
 })
 

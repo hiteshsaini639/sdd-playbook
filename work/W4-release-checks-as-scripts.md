@@ -16,7 +16,7 @@ own repos, run at their step without anyone remembering them.
 - The release's own learning, its findings and its record, is already a
   practice: `practices/learning-loop.md` → Where the loop runs.
 
-- Proved on CardiRehab's 062 release (2026-11-22), the first run this
+- Proved on the health app's 062 release (2026-11-22), the first run this
   way: every check of the backend and web ran from scripts at its step,
   and the record was written from their lines. Caught: the key check, on
   preprod, a missing key that would have stopped the deploy (062/T11);

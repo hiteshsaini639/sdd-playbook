@@ -31,13 +31,13 @@ reads them before its first long or background run.
 - Foreground limit: FruitFitz 029, a full test of about ten minutes
   against a 600 s limit; two children handed back mid-run, one with its
   work uncommitted.
-- `pgrep -f`: CardiRehab 065 (7 Dec 2026), a child handed back with two
+- `pgrep -f`: the health app's 065 (7 Dec 2026), a child handed back with two
   such loops running. At 068/T6 (9 Dec) a child wrote one again with the
   rule in its prompt, so the Bash guard now refuses one
   (`machine-checks.md`).
-- The folder: Healic 003/T3, a check ran from the spec repo and failed on
+- The folder: the records app's 003/T3, a check ran from the spec repo and failed on
   a missing `package.json`.
-- The server: Healic 003/T9, the app ran a minute longer against the
+- The server: the records app's 003/T9, the app ran a minute longer against the
   database after `kill $!`.
 - Stop what you started: one child's three wait loops ran for 85 minutes
   unnoticed (`feature-loop.md` → After each child).

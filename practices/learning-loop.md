@@ -56,7 +56,10 @@ thing is the proof that it belongs here.
   guess. Review it the next time it costs something. In a practice, the
   rule ends with `[n]` and the story is item n of the file's last section,
   "Where these rules came from", so the rules read short and the stories
-  stay one look away.
+  stay one look away. The playbook is public: a story names a client's
+  project by a neutral label ("the health app"), never by its name, and
+  names no host, address or person. `tests/run.sh` refuses the private
+  words a machine lists in `~/.config/sdd-playbook/private-words`.
 - **Short, and pruned.** A rule that has stopped paying is deleted. Clutter
   hides the rules that matter. `tests/run.sh` holds each practice and
   skill to its length, stories not counted: a new file to 1,200 words, a

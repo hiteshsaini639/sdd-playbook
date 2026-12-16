@@ -12,7 +12,7 @@ local database, global settings.
   the branch of a shared checkout. A new worktree has none of the
   checkout's untracked setup: before its first commit or check, read the
   project's checks file for what to link or copy in (`node_modules`, a
-  hooks helper such as husky 8's `.husky/_/`, a local env file). (Healic,
+  hooks helper such as husky 8's `.husky/_/`, a local env file). (the records app,
   2026-12-08 and again 2026-12-11: a worktree's first commit failed on a
   missing `.husky/_/husky.sh`; the second time the project's checks file
   already said so, unread at the moment the worktree was made.)

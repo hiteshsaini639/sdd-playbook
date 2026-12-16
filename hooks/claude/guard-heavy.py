@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Claude Code PreToolUse hook on Bash: refuses, before they run, the heavy
 # commands that can fill the machine's memory and hang it. The practice:
-# playbook/practices/machines.md -> Memory and network on the laptop, and
+# playbook/practices/machines.md -> Memory and network on a laptop, and
 # playbook/practices/machine-checks.md. Installed by hooks/link.sh.
 #
 #   a test run, lint, type check or build not run through machine/capped
@@ -11,7 +11,7 @@
 #     ~/.config/sdd-playbook/memory-ceiling): elsewhere capped may not work
 #   `npm run <script> -- --flag` where the script already passes --flag:
 #     the tool then reads the flag twice (Jest takes `--maxWorkers='20%'
-#     --maxWorkers=4` as 20 workers; Healic 006/T1 hung the laptop so)
+#     --maxWorkers=4` as 20 workers; the records app's 006/T1 hung the laptop so)
 import json
 import os
 import re
@@ -233,8 +233,8 @@ def main():
     if not found:
         return 0
     print('Refused by the playbook\'s heavy-run guard (playbook/practices/machines.md'
-          ' -> Memory and network on the laptop): a heavy run with too many workers'
-          ' hung a laptop for 30 minutes (Healic 006/T1, 2026-12-16).', file=sys.stderr)
+          ' -> Memory and network on a laptop): a heavy run with too many workers'
+          ' hung a laptop for 30 minutes (the records app, 006/T1, 2026-12-16).', file=sys.stderr)
     for f in dict.fromkeys(found):
         print(f'  - {f}', file=sys.stderr)
     return 2

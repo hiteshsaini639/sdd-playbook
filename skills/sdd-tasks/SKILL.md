@@ -15,7 +15,7 @@ it first; where it and this file differ, it wins.
      names through the test's own helpers once, and sees it pass; a fake
      of a repository or service method answers in that method's own
      return type, built as the real one builds it (a field it drops is
-     dropped), so no test passes on data production never has (Healic
+     dropped), so no test passes on data production never has (the records app's
      005/T7: T2's fake `getById` returned the whole record, the real one
      drops the clinic and creator the edit hook needed; only T7's compile
      error found it); a test of
@@ -54,20 +54,20 @@ it first; where it and this file differ, it wins.
      on its new route and page.) Trace each green test's path through
      the code for a gate that needs a later task's piece (a registry that
      refuses an unknown type, a flag, a lookup table): the earlier task
-     registers a stub of that piece. (Healic 005, the lesson's third
+     registers a stub of that piece. (the records app's 005, the lesson's third
      time: linking a day was due in T6, but creating its care context
      refuses a type with no builder, which T9 made; the map said so, and
      only T2's trial run of the answer found it.) The task that registers
      the stub lists in its Read the suite's every-type checks and the
      tests that use that type as the one not registered: both break on
-     it. (Healic 005/T6: the NRCES check wanted a validated bundle for
+     it. (the records app's 005/T6: the NRCES check wanted a validated bundle for
      every registered type, and three older tests used WellnessRecord as
      "the type with no builder"; T6 stopped on the first.)
    - Each task leaves every touched repo's test command runnable.
    - **A plan decision that adds a branch gets a test**, in the task
      that builds it, named for the AC or Risk the branch serves, even
      when no AC names the branch itself. Untested, a branch rests on what
-     the framework is believed to do. (CardiRehab 067, 1 Dec 2026: D12
+     the framework is believed to do. (the health app's 067, 1 Dec 2026: D12
      reset a failed video answer "when it has a content type", but Spring
      7 clears the type before the error handler runs, so the branch never
      ran and the 500 went out with the video's length. Nothing tested it

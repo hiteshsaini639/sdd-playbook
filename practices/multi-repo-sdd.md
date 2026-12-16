@@ -49,7 +49,7 @@ reaches a project only when its pin moves.
   of the last fetch, which it refreshes in the background at most twice
   a day.
 
-Learned 16 Dec 2026. A CardiRehab lesson sat in its `playbook/` on no
+Learned 16 Dec 2026. A lesson of the health app sat in its `playbook/` on no
 remote, branched from an older `main`, while that pin was 33 lessons
 behind. FruitFitz's was 58 behind. Nothing had said when to push a lesson
 or move a pin.

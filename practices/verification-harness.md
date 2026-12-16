@@ -156,25 +156,25 @@ standing breach.
 - the task records which checks it ran and their results.
 
 ## Where these rules came from
-1. Healic 001 (2026-12-04): T12 added a service to a builder's constructor
+1. The records app's 001 (2026-12-04): T12 added a service to a builder's constructor
    without the `forwardRef` its circular module needed. Every unit test was
    green, and the first real start failed in the sandbox run.
-2. Healic 004/T8 (2026-12-10): a boot against the laptop's MongoDB also
+2. The records app's 004/T8 (2026-12-10): a boot against the laptop's MongoDB also
    listened for about 20 seconds on 13 shared dev SQS queues, through
    `.env.local`. It took no message, and earlier boots had done the same
    unseen.
-3. CardiRehab, 2026-12-14: the iOS 3.1.0 run on Codemagic stopped after its
+3. The health app, 2026-12-14: the iOS 3.1.0 run on Codemagic stopped after its
    tests on a red filed three weeks before, which the Android bundle, built
    locally, never ran.
-4. CardiRehab's 062 release (web #72, I491).
-5. CardiRehab 069's web #76, after 068's #75 (2026-12-16).
+4. The health app's 062 release (web #72, I491).
+5. The health app's 069: web #76, after 068's #75 (2026-12-16).
 6. Three of one project's tests failed this way in one month, each fixed
-   alone (CardiRehab I378, I510, I560).
+   alone (the health app's I378, I510, I560).
 7. FruitFitz 018 `RISK_check_races_a_save`: green on the workstation, red
    on CI (23 Nov).
 8. FruitFitz 034's feature loop ran green in Asia/Kolkata, and its pull
    request failed in UTC on a sign-off date (#50, I87, 27 Nov).
-9. CardiRehab 067's journal reader passed every test on the image's jq 1.7
+9. The health app's 067: its journal reader passed every test on the image's jq 1.7
    and read nothing on preprod's jq 1.6. There, a `try` catches the `break`
    that `first(...)` stops with, so an answer meant to come once came once
    per entry. The image already pinned rclone to the server's version, but
@@ -183,8 +183,8 @@ standing breach.
     was typed and Enter pressed, while its test, which left each box first,
     passed (034/T11's review, 26 Nov).
 11. A 60 s freeze right after a web deploy looked like the nginx reload's
-    fault (CardiRehab I562).
-12. CardiRehab, 7 Dec 2026: web's `npm install` had printed "108
+    fault (the health app's I562).
+12. The health app, 7 Dec 2026: web's `npm install` had printed "108
     vulnerabilities" in October, filed at S3 unread (I345). About sixty
     features and a dozen production releases later, the first reading,
     made for a regulator's file, found four critical findings in the

@@ -30,7 +30,7 @@ because the link only ever went to a mailbox.
   sometimes send the same report several times. Point `rua` at a DMARC
   report service that mails a short digest. Until there is one, use the
   support address, with a filter that moves them to their own folder,
-  read, set up the same day as the record. Learned when CardiRehab's
+  read, set up the same day as the record. Learned when the health app's
   support inbox got 37 reports in 15 days, one of them nine times (051,
   2026-11).
 

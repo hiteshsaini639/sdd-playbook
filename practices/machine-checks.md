@@ -14,9 +14,9 @@ and the drift audit (`feature-loop.md` → After the last task).
 |---|---|
 | A commit subject is `type(scope): message` or `type: message` | `commit-msg`, every repo |
 | A commit that changes product code names its task (`012/T4`) | `commit-msg`, product repos and a single repo's code folders |
-| A tick records a sha on its task's `Shas:` line, or `none (<why no commit>)`, and no placeholder beside it (`SPECSHA`, `<sha>`, `TODO`: Healic 002/T1 ticked `backend 1a4d54ef; spec repo SPECSHA`, and the one real sha let it pass). Any `<…>` on that line reads as a placeholder, so a result written there names a pattern without angle brackets (`MRN- and the patient id`, not `MRN-<patientId>`; Healic 003/T8) | `commit-msg`, the spec repo |
+| A tick records a sha on its task's `Shas:` line, or `none (<why no commit>)`, and no placeholder beside it (`SPECSHA`, `<sha>`, `TODO`: the records app's 002/T1 ticked `backend 1a4d54ef; spec repo SPECSHA`, and the one real sha let it pass). Any `<…>` on that line reads as a placeholder, so a result written there names a pattern without angle brackets (`MRN- and the patient id`, not `MRN-<patientId>`; the records app's 003/T8) | `commit-msg`, the spec repo |
 | No sweeping stage (`git add -A`, `git commit -a`), no `--no-verify` | the Claude Code guard |
-| No wait loop (`while`, `until`) over `pgrep -f` or `pkill -f`: it matches its own shell and never ends | the Claude Code guard, which skips heredoc bodies and single-quoted text, so a doc or a message that names the rule passes (CardiRehab 068/T6, 2026-12-09: broken again after the child prompt said it; its first version refused the commit that documented it) |
+| No wait loop (`while`, `until`) over `pgrep -f` or `pkill -f`: it matches its own shell and never ends | the Claude Code guard, which skips heredoc bodies and single-quoted text, so a doc or a message that names the rule passes (the health app's 068/T6, 2026-12-09: broken again after the child prompt said it; its first version refused the commit that documented it) |
 | A constitution rule code can break (an enum stored by ordinal, a client list restating the server's) | a test or lint in that product repo, under its **Checks** |
 | Nothing merges into `main` with a red check | the host's branch protection |
 
@@ -36,7 +36,7 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   `core.hooksPath=.husky`) is left alone and reported: that folder is
   versioned, so a link there would put one machine's path in the team's
   repo. Its commit check is off; the guard still runs. Learned setting
-  up Healic's backend (30 Nov 2026), before the link was made.
+  up the records app's backend (30 Nov 2026), before the link was made.
 - `claude/guard-git.py` (the Bash guard: git's rules, and the wait loop
   above) is a Claude Code hook in the project's
   `.claude/settings.json`, which is committed. It runs in every session
@@ -46,8 +46,8 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   a machine that turned the memory ceiling on (`machine/install.sh`), it
   also refuses a test run, lint, type check, build, or commit whose husky
   hook runs them, unless it runs through `machine/capped` (`machines.md` →
-  Memory and network on the laptop). The cap on Jest's workers
-  was written down at Healic 001/T1, and still a parent's prompt doubled
+  Memory and network on a laptop). The cap on Jest's workers
+  was written down at the records app's 001/T1, and still a parent's prompt doubled
   the flag at 006/T1 (2026-12-16): Jest started 20 workers and the laptop
   hung for 30 minutes. A session that started before the guard was
   installed does not have it until it restarts.
@@ -86,5 +86,5 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   account neither rulesets nor branch protection (`gh api
   repos/<owner>/<repo>/rules/branches/<branch>` answers 403). Then the gate
   is the step that deploys, with a runbook step before the merge. Learned
-  when CardiRehab's 062 planned a ruleset its account could not have
+  when the health app's 062 planned a ruleset its account could not have
   (2026-11-22).

@@ -46,7 +46,7 @@ A plan that changes a call so the previous build is refused ("the
 minimum is raised with the release") checks that premise for each store:
 where it fails, the server keeps accepting the previous build's call
 until that store's minimum is raised, and an issue undoes the shim then.
-(CardiRehab, 11 Dec 2026: 064 made a push registration's zone required on
+(The health app, 11 Dec 2026: 064 made a push registration's zone required on
 that premise; iOS 3.1.0 goes to Apple after the release, so every iPhone
 on 3.0.0 that signed up or reset its password would have had no pushes.
 Caught by a read before the release, not by the plan.)

@@ -10,7 +10,7 @@
 # It also refuses one command that is not git's: a wait loop (`while`,
 # `until`) over `pgrep -f` or `pkill -f`. Its pattern is in the loop's own
 # shell's command line, so it always matches and the loop never ends.
-# (CardiRehab: children left such loops running on 7 Dec 2026; the rule went
+# (the health app: children left such loops running on 7 Dec 2026; the rule went
 # into the feature loop's child prompt; 068/T6's child wrote one again on
 # 9 Dec, so it became this check, machine-checks.md → A rule broken twice.)
 import json

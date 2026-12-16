@@ -2,7 +2,7 @@
 # Runs one heavy command (a test run, a lint, a build, a commit whose hook
 # runs tests) under a memory ceiling, so that going past it stops the
 # command and never the machine. The practice: playbook/practices/machines.md
-# -> Memory and network on the laptop.
+# -> Memory and network on a laptop.
 #
 #   capped [--cpus N] [--max G] <command> [args...]
 #
@@ -15,7 +15,7 @@
 #
 # The ceiling is a systemd user scope with MemoryMax and no swap: past it
 # the kernel stops the command at once, instead of the whole machine
-# swapping for half an hour (Healic 006/T1, 2026-12-16).
+# swapping for half an hour (the records app's 006/T1, 2026-12-16).
 # Where it cannot set one (no /proc/meminfo, as on macOS; no systemd-run; a
 # container or cloud session with no systemd user session), it runs the
 # command as it is and says so.
