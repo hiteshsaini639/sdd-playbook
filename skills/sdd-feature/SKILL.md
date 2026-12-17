@@ -167,10 +167,11 @@ change (file:line) · tokens used · decisions needed, if any.
 ## Other accounts, and two at once
 The practice: `playbook/practices/feature-loop.md` → Children on other
 accounts, Two children at once.
-- **The accounts** are the project's fact, named in the additions (or in
-  the session memory they point to); if none are named, ask the owner.
+- **The accounts** are the project's fact, named in the additions; if
+  none are, ask the owner.
   Which are active for a run is asked each time (→ Before the first
-  child, 2). Each is a Claude Code config folder `~/.claude-<name>`.
+  child, 2). Each is a config folder, `~/.claude` or `~/.claude-<x>`;
+  `<name>` is the account as `claude-pick` prints it.
 - **The command:** `.claude/skills/sdd-feature/run-child.sh <name> <model> <prompt-file> <out-dir> <task-id>`,
   run in the background from the spec repo, with the prompt in a file in
   the session's scratch folder. Its header says what it allows the child.

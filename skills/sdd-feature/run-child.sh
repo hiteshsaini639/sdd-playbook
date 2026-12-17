@@ -4,8 +4,9 @@
 #
 #   run-child.sh [--talk [--resume <session-id>]] <account> <model> <prompt-file> <out-dir> <task-id>
 #
-# <account>  the name after "claude-" of a config folder such as
-#            ~/.claude-work, which becomes the child's CLAUDE_CONFIG_DIR.
+# <account>  the account as claude-pick names it (claude, claude-work), or
+#            the name after "claude-" (work): its config folder becomes the
+#            child's CLAUDE_CONFIG_DIR.
 #            "default" keeps the inherited CLAUDE_CONFIG_DIR: the account
 #            the parent itself runs on.
 # <model>    opus | sonnet
@@ -31,10 +32,17 @@ account="$1"; model="$2"; prompt="$3"; out="$4"; task="$5"
 here="$(cd "$(dirname "$0")" && git rev-parse --show-toplevel)" || exit 2
 super="$(git -C "$here" rev-parse --show-superproject-working-tree)"
 cd "${super:-$here}" || exit 2
-if [ "$account" != "default" ]; then
-  [ -d "$HOME/.claude-$account" ] || { echo "no config folder ~/.claude-$account"; exit 2; }
-  export CLAUDE_CONFIG_DIR="$HOME/.claude-$account"
-fi
+# The name claude-pick prints is taken as well: "claude" is ~/.claude,
+# "claude-work" is ~/.claude-work, like "work". (Taking only the part after
+# "claude-", it refused "claude-work" and could not reach ~/.claude at all:
+# the records app's 011/T1, 17 Dec 2026.)
+case "$account" in
+  default) ;;
+  claude) export CLAUDE_CONFIG_DIR="$HOME/.claude" ;;
+  *) account="${account#claude-}"
+     [ -d "$HOME/.claude-$account" ] || { echo "no config folder ~/.claude-$account"; exit 2; }
+     export CLAUDE_CONFIG_DIR="$HOME/.claude-$account" ;;
+esac
 if [ -n "$talk" ]; then
   [ "$prompt" -ef "$out/prompt-$task.txt" ] || cp "$prompt" "$out/prompt-$task.txt"
   exec python3 "$(dirname "$(readlink -f "$0")")/talk-child.py" "$out" "$task" "${resume[@]}" \
