@@ -4,6 +4,10 @@
 # cloud session. Copied into .github/workflows/ through the repo's own spec,
 # with PLAYBOOK_SHA set to the playbook commit its spec repo pins (and moved
 # with that pin).
+# A red run blocks a merge only where the host's branch protection requires
+# it, and a private repository on a free plan has none: confirm what the host
+# offers before the spec says the check gates anything
+# (practices/machine-checks.md → Rules).
 name: commit check
 on: pull_request
 jobs:

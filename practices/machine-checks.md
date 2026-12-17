@@ -90,8 +90,8 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
 - **Branch protection is the owner's**, set on the host. An agent files a
   missing one as an issue and never changes it.
   Before a plan relies on a required check, confirm the host offers one
-  for that repository: GitHub gives a private repository of a free personal
-  account neither rulesets nor branch protection (`gh api
+  for that repository: GitHub gives a private repository on a free plan,
+  a person's or an organization's, neither rulesets nor branch protection (`gh api
   repos/<owner>/<repo>/rules/branches/<branch>` answers 403). Then the gate
   is the step that deploys, with a runbook step before the merge [8].
 
@@ -117,3 +117,6 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
    staged a file in another session's index.
 8. The health app's 062 planned a ruleset its account could not have
    (2026-11-22).
+   It came back in a client's 071 (2026-12-17), a fix that left "make the
+   check required" to the owner on a free organization; the CI template's
+   header now asks the question.
