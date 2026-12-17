@@ -17,7 +17,7 @@ it first; where it and this file differ, it wins.
    that NNN is still free when you create the folder and again before you
    commit: a session working in parallel can take it while you interview,
    and a number named in a handoff prompt is older still. Learned on the
-   health app (17 Dec 2026): a prompt named 010, free at step 1; another
+   records app (17 Dec 2026): a prompt named 010, free at step 1; another
    session committed its own 010 during the interview, and only a changed
    `system.md` showed it before the folder was made.
 4. Interview me: ask the minimum questions needed to fill Goal, user stories,
