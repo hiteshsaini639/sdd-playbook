@@ -35,6 +35,10 @@ Read it first; where it and this file differ, it wins.
    STOP and ask — do not invent a requirement. If you notice a problem
    outside the task, don't fix it. Report it with `file:line` and the sha
    so it can be filed in `issues/`. When running solo, file it yourself.
+   A code comment names other code by its function, never by its line
+   number: the next edit moves the line, and the comment then points at
+   the wrong code. (the records app's 011/T6–T7, 17 Dec 2026: test comments citing
+   sale-service lines went stale within the hour, twice.)
 5. Run the task's verify command. Send a full run's output to a file and
    read its totals and failures (`grep` for the runner's summary and
    failure lines); open more of the log only for a failure you are
