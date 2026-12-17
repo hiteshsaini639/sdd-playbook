@@ -63,6 +63,14 @@ it first; where it and this file differ, it wins.
      it. (the records app's 005/T6: the NRCES check wanted a validated bundle for
      every registered type, and three older tests used WellnessRecord as
      "the type with no builder"; T6 stopped on the first.)
+     A task that gives a class a new dependency (a constructor parameter,
+     a provider) lists in its Read every test that builds that class for
+     real: `git grep -l <Class> -- '*.spec.*'` finds them while the tasks
+     are written. (the records app's 011/T3, 17 Dec 2026, the 005/T6
+     lesson in a new shape: a new builder joined the registry's
+     constructor, six specs that build the real registry failed to
+     resolve it, and the child stopped before committing to ask for six
+     files its Read did not list.)
    - Each task leaves every touched repo's test command runnable.
    - **A plan decision that adds a branch gets a test**, in the task
      that builds it, named for the AC or Risk the branch serves, even
