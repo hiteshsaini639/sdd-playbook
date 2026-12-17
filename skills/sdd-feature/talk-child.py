@@ -78,6 +78,12 @@ code = child.wait()
 os.remove(pipe)
 
 print(f'exit={code} task={task}')
+if last is not None:
+    # The report lands where run-child.sh's header says, in both modes: a
+    # watchdog waiting for out-<task>.json counted each talk-mode report as
+    # a 15-minute stall (the records app's 011, 17 Dec 2026).
+    with open(os.path.join(out, f'out-{task}.json'), 'w') as f:
+        json.dump(last, f)
 if last is None:
     print('no result: see', os.path.join(out, f'err-{task}.txt'))
     sys.exit(1)
