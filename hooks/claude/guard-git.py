@@ -6,6 +6,9 @@
 #   git add -A, --all, -u, --update, or `.` `:/` `*`   sweeps up work that is
 #   git commit -a, --all                               not this task's
 #   --no-verify on any git command, git commit -n      skips the commit-msg check
+#   git commit --amend, unless the same command first   rewrites whatever HEAD is,
+#     checks HEAD is the commit meant:                   another session's commit
+#     [ "$(git rev-parse HEAD)" = <sha> ] && git commit --amend …    included
 #
 # It also refuses one command that is not git's: a wait loop (`while`,
 # `until`) over `pgrep -f` or `pkill -f`. Its pattern is in the loop's own
@@ -13,6 +16,9 @@
 # (the health app: children left such loops running on 7 Dec 2026; the rule went
 # into the feature loop's child prompt; 068/T6's child wrote one again on
 # 9 Dec, so it became this check, machine-checks.md → A rule broken twice.)
+# The amend: side-sessions.md forbade it after an amend rewrote the 005
+# session's tick (the records app, 16 Dec 2026); a session amended three
+# times on shared mains on 18 Dec, its own commits by luck, so it became this.
 import json
 import re
 import shlex
@@ -139,6 +145,17 @@ def wait_loop_refusals(command):
     return []
 
 
+AMEND_NAMED = re.compile(
+    r'(rev-parse\b[^;&|\n]*\bHEAD\b[^;&|\n]*=\s*["\']?[0-9a-f]{7,40}\b'
+    r'|\b[0-9a-f]{7,40}["\']?\s*=\s*["\']?\$\(git\b[^;&|\n]*\brev-parse\b[^;&|\n]*\bHEAD\b)'
+    r'[^;|\n]*?&&[^;|\n]*?\bcommit\b[^;|\n]*?--amend\b')
+AMEND = ('`git commit --amend` rewrites whatever commit HEAD is, and in a shared checkout '
+         'another session may have committed since yours. Fix yours with a new commit; in a '
+         'checkout only you use, name the commit first: '
+         '`[ "$(git rev-parse HEAD)" = <sha> ] && git commit --amend …` '
+         '(practices/side-sessions.md)')
+
+
 def main():
     try:
         event = json.load(sys.stdin)
@@ -151,6 +168,8 @@ def main():
     if 'git' in command:
         for sub, args in git_commands(all_tokens(command)):
             found += refusals(sub, args)
+            if sub == 'commit' and '--amend' in args and not AMEND_NAMED.search(command):
+                found.append(AMEND)
     if not found:
         return 0
     print('Refused by the playbook\'s Bash guard (playbook/practices/machine-checks.md):',

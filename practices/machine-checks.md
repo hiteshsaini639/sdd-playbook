@@ -16,6 +16,7 @@ and the drift audit (`feature-loop.md` → After the last task).
 | A commit that changes product code names its task (`012/T4`) | `commit-msg`, product repos and a single repo's code folders; on every machine, CI on each pull request (`templates/ci-commit-check.yml`, through the product repo's own spec) |
 | A tick records a sha on its task's `Shas:` line, or `none (<why no commit>)`, and no placeholder beside it (`SPECSHA`, `<sha>`, `TODO`) [1]. Any `<…>` on that line reads as a placeholder, so a result written there names a pattern without angle brackets (`MRN- and the patient id`, not `MRN-<patientId>`) | `commit-msg`, the spec repo |
 | No sweeping stage (`git add -A`, `git commit -a`), no `--no-verify` | the Claude Code guard |
+| An amend names the commit it rewrites: `[ "$(git rev-parse HEAD)" = <sha> ] && git commit --amend` (`side-sessions.md`) | the Claude Code guard |
 | No wait loop (`while`, `until`) over `pgrep -f` or `pkill -f`: it matches its own shell and never ends | the Claude Code guard, which skips heredoc bodies and single-quoted text, so a doc or a message that names the rule passes [2] |
 | A constitution rule code can break (an enum stored by ordinal, a client list restating the server's) | a test or lint in that product repo, under its **Checks** |
 | Nothing merges into `main` with a red check | the host's branch protection |

@@ -25,7 +25,13 @@ local database, global settings.
   edit it records with `&&`, so a failed edit commits nothing. (the
   records app, 2026-12-16: a spec edit failed, the `;`-chained commit went ahead with
   one file, and the `--amend` that followed rewrote the 005 session's
-  "tick T13" instead; the reflog gave its commit back.)
+  "tick T13" instead; the reflog gave its commit back. On 18 Dec a session
+  amended on two shared mains, its own commits by luck: the guard now
+  refuses an amend that does not first name the commit it means.)
+- **A worktree holding a submodule** (a spec repo's `playbook/`) is never
+  moved, and is removed with `git worktree remove --force` once its
+  `git status` is clean and its branch merged: git refuses both without
+  `--force`.
 - **A pipe breaks the chain.** `git merge … | tail -1 && git push` pushes
   after a failed merge: a pipe exits with its last command's status. A
   step whose failure must stop the next is chained unpiped, with `&&`.
