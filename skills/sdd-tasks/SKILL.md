@@ -8,7 +8,11 @@ Project additions: `.claude/skill-additions/sdd-tasks.md`, if it exists. Read
 it first; where it and this file differ, it wins.
 
 1. Read `spec.md` and `plan.md` for $ARGUMENTS.
-2. Create `tasks.md` from `specs/_templates/tasks.md`. Rules:
+2. Create `tasks.md` from `playbook/templates/tasks.md`, with the changes the
+   additions' **The template** section makes. (A project that
+   still keeps its own `specs/_templates/` uses that copy until it switches:
+   `playbook/practices/multi-repo-sdd.md` → Keeping the playbook current.)
+   Rules:
    - T1 is the enum/schema change if there is one. T2 is the failing AC tests.
      **Its text asks that each test be red for the missing feature alone:**
      the agent passes a hand-written sample of the markup or answer the plan
@@ -81,7 +85,7 @@ it first; where it and this file differ, it wins.
    - The last task is always the drift audit.
    - Usually 6–15 tasks: fewer may be too coarse, more may want a split.
      Another count says why in a line under the ordering rules. A fix
-     that fits `templates/fix.md` is one file, with 1–3 tasks.
+     that fits `playbook/templates/fix.md` is one file, with 1–3 tasks.
 3. Estimate each task against the per-task budget in `CLAUDE.md`. Flag any
    task you think will exceed it and propose the split.
 4. Stop and show me.

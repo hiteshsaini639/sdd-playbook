@@ -29,7 +29,7 @@ the script again when the playbook gains one.
 ## What a skill expects of the project
 The layout `new-project.md` sets up: `CLAUDE.md` (the constitution, with
 its table of product repos, "Where facts live", and the per-task budget),
-`specs/system.md`, `specs/_templates/`, `specs/NNN-slug/`, `map/<surface>.md`,
+`specs/system.md`, `specs/NNN-slug/`, `map/<surface>.md`,
 `decisions/`, `issues/README.md` and `_template.md`, `prompts/README.md`,
 and a **Checks** section in each product repo's `CLAUDE.md`.
 
@@ -39,6 +39,12 @@ has one, and that file wins where the two differ. It holds only what is the
 project's own: ids of its ADRs and rules a step should cite, its machine
 limits and build commands, the accounts on the owner's machine, a rule the
 owner added. It never restates the skill.
+
+Under **The template** it holds what the project's specs, plans or tasks
+change in `playbook/templates/`: its surfaces, a section of its own, the
+convention ADRs a section cites. The skill builds from the playbook's
+template with those changes, so a change to a template reaches every
+project with its pin. A project keeps no copy of a template.
 
 A skill the project needs and no other project would (a client report, a
 release checklist) is the project's own folder in `.claude/skills/`, not a

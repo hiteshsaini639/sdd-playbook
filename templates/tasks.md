@@ -21,7 +21,7 @@ it, or the next task does — never a whole surface at a time.
 - The last task is always the drift audit.
 - Usually 6–15 tasks: fewer may be too coarse, more may want a split.
   Another count says why in a line under this list. A fix has 1–3, in its
-  own one-file form (`templates/fix.md`).
+  own one-file form (`playbook/templates/fix.md`).
 
 ## Definition of done
 All AC and `RISK_` tests green · no test that is neither an AC's nor a plan

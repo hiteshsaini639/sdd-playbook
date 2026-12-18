@@ -17,7 +17,7 @@ git submodule add <playbook remote> playbook
 | Path | From |
 |---|---|
 | `CLAUDE.md` | `playbook/templates/constitution.md`, renamed: fill the product, the repo table and the non-negotiables that apply |
-| `specs/_templates/spec.md`, `plan.md`, `tasks.md`, `fix.md` | `playbook/templates/`: then add the project's sections and convention ADRs |
+| `.claude/skill-additions/sdd-spec.md`, `sdd-plan.md`, `sdd-tasks.md` | new, only where the project's specs, plans or tasks differ from `playbook/templates/`: a **The template** section with the changes (its surfaces, a section of its own, its convention ADRs by section). No copy of a template (`skills/README.md`) |
 | `specs/system.md` | new: the platform's cross-cutting requirements (`S1`…) and the feature index |
 | `specs/roadmap.md` | new: the order of work and the owner's decisions (`D1`…) |
 | `decisions/` | new, empty until the first platform ADR |

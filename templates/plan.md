@@ -3,8 +3,9 @@
 Status: Draft · Traces to: spec.md R1–Rn
 
 <A project with convention ADRs names them in the sections they govern
-("Cite by rule id: ADR-0006 (REST paths)"), so a plan cites each rule it
-relies on and the drift audit checks the code against them.>
+("Cite by rule id: ADR-0006 (REST paths)"), in its `sdd-plan` additions,
+so a plan cites each rule it relies on and the drift audit checks the
+code against them.>
 
 ## Data model
 <Schema and enum changes. Every field and every enum member comments the

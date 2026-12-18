@@ -33,10 +33,13 @@ tell me which.
    (the records app's 002, found 2026-12-14: the plan had the doctor app upload each
    e-prescription's PDF after publishing; almost no stored e-prescription
    had a file, so no PDF ever reached ABDM, `I53`.)
-3. Create `plan.md` from `specs/_templates/plan.md`.
+3. Create `plan.md` from `playbook/templates/plan.md`, with the changes the
+   additions' **The template** section makes. (A project that
+   still keeps its own `specs/_templates/` uses that copy until it switches:
+   `playbook/practices/multi-repo-sdd.md` → Keeping the playbook current.)
 4. Every data-model field, enum member, decision, and module must cite an
    R-number. If you cannot cite one, either the spec is missing a requirement
-   (tell me) or you are inventing scope (drop it). Where the template names
+   (tell me) or you are inventing scope (drop it). Where the additions name
    ADRs for a section, cite each rule the plan relies on by rule id
    (`ADR-0009.3`), and record any rule it does not follow as a row in Key
    decisions, with the reason.

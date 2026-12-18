@@ -29,8 +29,8 @@ it first; where it and this file differ, it wins.
    - Does every locale bundle have a key for every code, or do some locales
      fall back silently?
    - Did a backfill leave rows outside the code list?
-5. Check the conventions. If `specs/_templates/plan.md` names convention
-   ADRs, hold the code this feature added or rebuilt, and no other code,
+5. Check the conventions. If the project names convention ADRs (its
+   `sdd-plan` additions), hold the code this feature added or rebuilt, and no other code,
    against their rules, which the plan cites section by section. Report a
    "Conventions" section: one line per breach with its rule id
    (`ADR-0009.3`), repo, file and line, or "none". A rule that the plan's

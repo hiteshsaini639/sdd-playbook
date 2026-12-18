@@ -13,7 +13,10 @@ it first; where it and this file differ, it wins.
    not open source files yet. Read `issues/README.md` too, and note open
    issues in the areas this feature touches, so the plan can decide whether
    to fix or leave each one.
-3. Create `specs/NNN-<slug>/spec.md` from `specs/_templates/spec.md`.
+3. Create `specs/NNN-<slug>/spec.md` from `playbook/templates/spec.md`, with
+   the changes the additions' **The template** section makes. (A project that
+   still keeps its own `specs/_templates/` uses that copy until it switches:
+   `playbook/practices/multi-repo-sdd.md` → Keeping the playbook current.)
 4. Interview me: ask the minimum questions needed to fill Goal, user stories,
    and non-goals. Do not guess. When a question's options rest on how the
    code works today (a field exists, the data records who or where), read

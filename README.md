@@ -107,8 +107,8 @@ grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 - `skills/` — the Claude Code skills that run these practices; linked into a project (`skills/README.md`)
 - `hooks/` — the git and Claude Code hooks that refuse a broken rule; installed by `hooks/link.sh`
 - `mods/` — Claude Code mods every project shares; installed per account by `mods/install.sh`
-- `machine/` — per-machine setup: the lid rule, `claude-keep-awake`, `claude-notify` and `workspaces.sh`, installed by `machine/install.sh` (`practices/machines.md`)
-- `templates/` — generic spec/plan/tasks/issue, a one-file fix, the constitution, and the issues and prompts READMEs, before project adaptation
+- `machine/` — per-machine setup: the lid rule, `claude-keep-awake`, `claude-notify` and `workspaces.sh`, installed by `machine/install.sh` (`practices/machines.md`); `sync-projects`, which moves every project's pin after a push here (`practices/multi-repo-sdd.md`)
+- `templates/` — generic spec/plan/tasks/issue, a one-file fix, the constitution, and the issues and prompts READMEs; the skills read spec, plan, tasks and fix here, with each project's changes from its additions
 - `work/` — the playbook's own parked work, mostly practices still being learned (`W<n>` files, `practices/parked-work.md`)
 - `decisions/` — ADRs that apply to any project
   - `ADR-0001-proper-fix-first.md` — the proper fix by default; a shortcut only with its proper fix planned
