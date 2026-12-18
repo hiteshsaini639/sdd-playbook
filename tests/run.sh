@@ -13,4 +13,5 @@ cd "$root"
 python3 tests/practice-length.py
 python3 tests/private-words.py
 python3 tests/hooks.test.py
+python3 tests/sync-projects.test.py
 echo "playbook checks: green"

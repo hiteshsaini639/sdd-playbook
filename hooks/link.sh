@@ -89,7 +89,7 @@ check_pin() {
   if git -C playbook rev-parse --verify -q origin/main >/dev/null; then
     behind="$(git -C playbook rev-list --count "$head..origin/main" 2>/dev/null || echo 0)"
     if [ "$behind" -gt 0 ]; then
-      echo "playbook/ is $behind commits behind the playbook's main: move the pin at the start of the next feature (playbook/practices/multi-repo-sdd.md → Keeping the playbook current)"
+      echo "playbook/ is $behind commits behind the playbook's main: playbook/machine/sync-projects moves every project's pin (playbook/practices/multi-repo-sdd.md → Keeping the playbook current)"
     fi
   fi
   fetched="$(git -C playbook rev-parse --path-format=absolute --git-path FETCH_HEAD 2>/dev/null)" || return 0

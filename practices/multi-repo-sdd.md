@@ -40,12 +40,20 @@ reaches a project only when its pin moves.
   lessons goes to a `lesson/<slug>` branch, merged into `main` the same
   day. A pin to a commit on no remote is one that no other clone can
   check out, a cloud session's among them.
-- **The pin moves at the start of each feature:**
-  `git -C playbook pull --ff-only origin main`, then commit the pin. A
-  feature then runs under one version of the rules, and that version
-  holds every lesson learned so far. The project's `specs/_templates/` are
-  its own copies, so the move carries over what changed in the playbook's:
-  `git -C playbook diff <old pin> HEAD -- templates/`.
+- **Every pin moves when the playbook's `main` does.** After a push to
+  it, run `playbook/machine/sync-projects`. It moves the pin of each
+  project listed in `~/.config/sdd-playbook/projects` and commits it,
+  pushing nothing; a project whose `main` takes only pull requests gets
+  a branch in a worktree of its own. It skips a project and says why
+  when its `playbook/` holds a lesson on no remote, it keeps copies of
+  the templates, or its checkout is on another branch or behind its
+  remote. The pin's history still says which rules each commit ran under.
+- **A project keeps no copy of a template.** The skills build from
+  `playbook/templates/` with the project's changes from its additions
+  (`skills/README.md` → A project's additions), so a moved pin carries
+  every change to a template. A project that still has `specs/_templates/`
+  switches once, in the commit that moves its pin: its own lines into
+  the additions, the copies deleted.
 - **The session start says when it lags.** `hooks/link.sh --session`
   prints a line when the pin is on no remote branch, or behind `main` as
   of the last fetch, which it refreshes in the background at most twice
@@ -54,7 +62,10 @@ reaches a project only when its pin moves.
 Learned 16 Dec 2026. A lesson of the health app sat in its `playbook/` on no
 remote, branched from an older `main`, while that pin was 33 lessons
 behind. FruitFitz's was 58 behind. Nothing had said when to push a lesson
-or move a pin.
+or move a pin. On 18 Dec the pins were still 36 to 91 behind, and two
+projects' template copies lacked the AI section added a month before,
+though their pins had moved past it: a copy is carried by hand or not
+at all.
 
 ## Linking specs to code
 Two-sided, because the commits live in different histories:

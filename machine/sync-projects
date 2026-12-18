@@ -1,0 +1,194 @@
+#!/bin/bash
+# Moves every project's playbook pin to the playbook's main and commits each
+# move, so a lesson reaches every project the day it is pushed. Run it after
+# a push to the playbook's main, from any folder. The practice:
+# playbook/practices/multi-repo-sdd.md -> Keeping the playbook current.
+#
+#   sync-projects [--dry-run]
+#
+# --dry-run  says what it would do and changes nothing but fetched refs.
+#
+# The projects are this machine's, in ~/.config/sdd-playbook/projects (or
+# the file SDD_PROJECTS names): one per line, the folder that holds
+# playbook/, then `pr` when that repo's main takes only pull requests.
+# A line starting with # is a comment.
+#
+# Each project, in turn:
+# - its pin already at main: up to date.
+# - skipped, with the reason, when its playbook/ is not a clone, has
+#   uncommitted changes, holds a commit on no remote (a lesson, or the
+#   playbook's own, to push first) or is pinned ahead of main; when the project keeps
+#   its own specs/_templates/ (it switches first); when its checkout is not
+#   on its default branch, or is behind its remote. A project with no remote
+#   (on this machine alone) takes the commit on its main.
+# - otherwise playbook/ goes to main's commit and the project commits that
+#   path alone, `chore: playbook to <sha>`, with the playbook's subjects
+#   since the old pin in the body. Whatever else is staged stays staged.
+#   A `pr` project gets that commit on a branch chore/playbook-<sha> in a
+#   worktree of its own, <folder>-playbook-<sha>, made from its remote's
+#   default branch; its checkout is left alone. While such a branch is
+#   not merged, the project waits on it.
+# Nothing is pushed: the end lists what waits to push. The exit is 1 when
+# a project was skipped.
+set -u
+
+dry=0
+case "${1:-}" in
+  --dry-run) dry=1 ;;
+  "") ;;
+  *) echo "usage: sync-projects [--dry-run]" >&2; exit 64 ;;
+esac
+
+list="${SDD_PROJECTS:-$HOME/.config/sdd-playbook/projects}"
+if [ ! -f "$list" ]; then
+  echo "no list of projects at $list: one folder per line, then 'pr' when its main takes only pull requests" >&2
+  exit 66
+fi
+
+export GIT_TERMINAL_PROMPT=0
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o ConnectTimeout=10}"
+
+moved=0; current=0; skipped=0
+waiting=()
+
+say() { printf '%s: %s\n' "$1" "$2"; }
+skip() { say "$1" "skipped, $2"; skipped=$((skipped + 1)); }
+fetch() { timeout 120 git -C "$1" fetch -q origin >/dev/null 2>&1; }
+
+# A clone of its own: a plain folder would answer git with the project's repo.
+is_clone() {
+  [ -d "$1" ] && [ "$(git -C "$1" rev-parse --show-toplevel 2>/dev/null)" = "$(cd "$1" && pwd -P)" ]
+}
+
+move_playbook() {  # <clone> <commit>
+  if [ "$(git -C "$1" symbolic-ref -q --short HEAD)" = main ]; then
+    git -C "$1" merge -q --ff-only "$2"
+  else
+    git -C "$1" checkout -q --detach "$2"
+  fi
+}
+
+sync_one() {  # <folder> <mode>
+  local dir="$1" mode="$2" name pb target stranded def branch behind base pin n body msg remote
+  name="${dir/#$HOME/\~}"
+  pb="$dir/playbook"
+  is_clone "$dir" || { skip "$name" "not a git repo"; return; }
+  is_clone "$pb" || { skip "$name" "its playbook/ is not a clone of the playbook"; return; }
+  fetch "$pb" || { skip "$name" "could not fetch the playbook's origin"; return; }
+  target="$(git -C "$pb" rev-parse -q --verify 'origin/main^{commit}')" \
+    || { skip "$name" "the playbook's origin has no main"; return; }
+  if [ -n "$(git -C "$pb" status --porcelain)" ]; then
+    skip "$name" "its playbook/ has uncommitted changes"; return
+  fi
+  stranded="$(git -C "$pb" log --format='%h "%<(48,trunc)%s"' HEAD --not --remotes=origin | sed 's/ *"$/"/')"
+  if [ -n "$stranded" ]; then
+    skip "$name" "its playbook/ holds $(printf '%s\n' "$stranded" | wc -l) commits on no remote, to push to the playbook first: $(printf '%s' "$stranded" | paste -sd '|' | sed 's/|/, /g')"
+    return
+  fi
+
+  def=""
+  if git -C "$dir" remote get-url origin >/dev/null 2>&1; then
+    remote=1
+    fetch "$dir" || { skip "$name" "could not fetch its origin"; return; }
+    def="$(git -C "$dir" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null)"
+    def="${def#origin/}"
+    for branch in main master; do
+      [ -z "$def" ] && git -C "$dir" rev-parse -q --verify "origin/$branch" >/dev/null && def="$branch"
+    done
+  else
+    remote=0      # a repo on this machine alone: its main takes the commit
+    [ "$mode" != pr ] || { skip "$name" "it has no remote, so no pull request"; return; }
+    for branch in main master; do
+      [ -z "$def" ] && git -C "$dir" rev-parse -q --verify "refs/heads/$branch" >/dev/null && def="$branch"
+    done
+  fi
+  [ -n "$def" ] || { skip "$name" "no default branch (main or master)"; return; }
+
+  if [ "$mode" = pr ]; then
+    base="origin/$def"
+  else
+    branch="$(git -C "$dir" branch --show-current)"
+    if [ "$branch" != "$def" ]; then
+      skip "$name" "its checkout is on ${branch:-a detached HEAD}, not $def: left alone; run again when it is"; return
+    fi
+    if [ "$remote" = 1 ]; then
+      behind="$(git -C "$dir" rev-list --count "HEAD..origin/$def")"
+      [ "$behind" = 0 ] || { skip "$name" "$behind commits behind origin/$def: pull first"; return; }
+    fi
+    base=HEAD
+  fi
+
+  pin="$(git -C "$dir" ls-tree "$base" playbook | awk '$2 == "commit" { print $3 }')"
+  [ -n "$pin" ] || { skip "$name" "no playbook pin on $base"; return; }
+  if [ "$pin" = "$target" ]; then
+    say "$name" "up to date (${target:0:7})"; current=$((current + 1)); return
+  fi
+  local pbranch="chore/playbook-${target:0:7}" wt="${dir%/}-playbook-${target:0:7}" open
+  if [ "$mode" = pr ]; then   # one pin move waiting to merge is enough
+    open="$(git -C "$dir" for-each-ref --no-merged "origin/$def" --format='%(refname:short)' 'refs/heads/chore/playbook-*' | head -1)"
+    if [ -n "$open" ]; then
+      say "$name" "waiting: branch $open is not merged into $def yet; push it and open a pull request, or merge the one open, then run again"
+      waiting+=("$name: branch $open"); return
+    fi
+  fi
+  if git -C "$pb" merge-base --is-ancestor "$target" "$pin" 2>/dev/null; then
+    skip "$name" "pinned at ${pin:0:7}, ahead of the playbook's main (${target:0:7}): push the playbook"; return
+  fi
+  if ! git -C "$pb" merge-base --is-ancestor "$pin" "$target" 2>/dev/null; then
+    skip "$name" "pinned at ${pin:0:7}, which is not on the playbook's main"; return
+  fi
+  if git -C "$dir" cat-file -e "$base:specs/_templates" 2>/dev/null; then
+    skip "$name" "it keeps its own specs/_templates/: switch it first (playbook/practices/multi-repo-sdd.md → Keeping the playbook current)"; return
+  fi
+
+  n="$(git -C "$pb" rev-list --count "$pin..$target")"
+  body="$(git -C "$pb" log --format='- %s' -n 40 "$pin..$target")"
+  [ "$n" -le 40 ] || body="$body"$'\n'"- and $((n - 40)) more"
+  msg="chore: playbook to ${target:0:7}"
+  body="$n playbook commits since ${pin:0:7}:"$'\n'"$body"
+
+  if [ "$mode" = pr ]; then
+    [ ! -e "$wt" ] || { skip "$name" "$wt is in the way"; return; }
+    if [ "$dry" = 1 ]; then
+      say "$name" "would move the pin ${pin:0:7} → ${target:0:7} ($n commits) on a branch $pbranch from origin/$def, in $wt"
+      moved=$((moved + 1)); return
+    fi
+    git -C "$dir" worktree add -q --no-track -b "$pbranch" "$wt" "origin/$def" \
+      || { skip "$name" "could not make the worktree $wt"; return; }
+    git -C "$wt" submodule update -q --init playbook && fetch "$wt/playbook" \
+      && git -C "$wt/playbook" checkout -q --detach "$target" \
+      || { skip "$name" "could not put playbook/ at ${target:0:7} in $wt"; return; }
+    git -C "$wt" commit -q -m "$msg" -m "$body" -- playbook \
+      || { skip "$name" "the commit in $wt was refused (above)"; return; }
+    say "$name" "pin ${pin:0:7} → ${target:0:7} ($n commits), committed on branch $pbranch in $wt"
+    waiting+=("$name: git -C ${wt/#$HOME/\~} push -u origin $pbranch, then a pull request into $def")
+  else
+    if [ "$dry" = 1 ]; then
+      say "$name" "would move the pin ${pin:0:7} → ${target:0:7} ($n commits) and commit it on $def"
+      moved=$((moved + 1)); return
+    fi
+    move_playbook "$pb" "$target" || { skip "$name" "could not put its playbook/ at ${target:0:7}"; return; }
+    git -C "$dir" commit -q -m "$msg" -m "$body" -- playbook \
+      || { skip "$name" "the commit was refused (above); playbook/ is left at ${target:0:7}, uncommitted"; return; }
+    say "$name" "pin ${pin:0:7} → ${target:0:7} ($n commits), committed on $def: $(git -C "$dir" rev-parse --short HEAD)"
+    [ "$remote" = 0 ] || waiting+=("$name: git -C $name push")
+  fi
+  moved=$((moved + 1))
+}
+
+while read -r dir mode _ <&3; do
+  case "$dir" in ""|\#*) continue ;; esac
+  sync_one "${dir/#\~/$HOME}" "${mode:-}"
+done 3< "$list"
+
+echo
+if [ "$dry" = 1 ]; then
+  echo "A dry run, nothing changed: $moved would move, $current up to date, $skipped skipped."
+else
+  echo "$moved moved, $current up to date, $skipped skipped."
+fi
+if [ "${#waiting[@]}" -gt 0 ]; then
+  echo "Waiting to push (nothing was pushed):"
+  printf '  %s\n' "${waiting[@]}"
+fi
+[ "$skipped" = 0 ]
