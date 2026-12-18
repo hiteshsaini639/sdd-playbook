@@ -30,6 +30,12 @@ reads them before its first long or background run.
   lines you expect. A filter that matches nothing is silent, and silence
   reads as "nothing happened yet". Parse structured logs as JSON rather
   than match their text: spacing and key order are not yours to assume.
+  Then test it live as well: append a line to the log while the watch
+  runs and see it come through within seconds. A pipe over a finished
+  file flushes at its end and passes; under `tail -F` every stage must
+  pass each line on as it reads it. `grep` needs `--line-buffered`;
+  `mawk` (Ubuntu's `awk`) reads its input in blocks, and `fflush()` does
+  not change that: use `mawk -W interactive`, or drop awk from the pipe.
 - **Before you hand back, stop every background shell and run you
   started, and say which.**
 
@@ -49,6 +55,9 @@ reads them before its first long or background run.
   `"message":"M2_` missed every line, because the log writes
   `"message": "M2_…"`. The watch stayed silent through ABDM's link
   confirmation and two data requests, and the owner waited on it for
-  15 minutes.
+  15 minutes. Two days later, on the next demo (18 Dec), a narrowed watch
+  ended in `awk '…{print; fflush()}'`, and `mawk` held every line from
+  08:28: a send the owner was asking about went unreported for 18
+  minutes. Run over the file's lines, that pipe would have passed.
 - Stop what you started: one child's three wait loops ran for 85 minutes
   unnoticed (`feature-loop.md` → After each child).
