@@ -24,10 +24,16 @@ reads them before its first long or background run.
 - **A server is stopped by its own pid:** the one listening on its port
   (`ss -ltnp`), or the one its start-up line prints. `$!` is the shell or
   wrapper that launched it; killing that leaves the server running.
+- **A network command gets a time limit:** `timeout 120 git push …`, and
+  one retry if it times out. With none, a dead connection waits forever,
+  and the child sits "waiting on its own work" with nothing to show.
 - **Before you hand back, stop every background shell and run you
   started, and say which.**
 
 ## Where these rules came from
+- Network time limit: FruitFitz 035/T4 (18 Dec 2026), a child's
+  `git push` hung for two hours after its commits; the parent found it by
+  `ps`, stopped it, and the retry took seconds.
 - Foreground limit: FruitFitz 029, a full test of about ten minutes
   against a 600 s limit; two children handed back mid-run, one with its
   work uncommitted.
