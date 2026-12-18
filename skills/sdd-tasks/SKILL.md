@@ -31,6 +31,12 @@ it first; where it and this file differ, it wins.
      then all of another — if the task list has a run of same-surface tasks
      longer than two, re-slice it.
    - The backfill task precedes any task that assumes coded values.
+   - A task that adds a check before an act (a link, a send, a write)
+     names every path that takes that act, found from the act's callers,
+     not only the path that showed the gap. A fix task the parent adds
+     follows this too. (the records app's 011, 18 Dec 2026: a fix refused a
+     waiting record of another patient on a save; the link token's arrival
+     linked it as well, and only the security review found it.)
    - Each task names its surfaces and lists the **exact files** the
      implementing agent may read. That list is the agent's whole budget, so it
      must be sufficient — an agent that has to stop and ask for one more file
