@@ -67,19 +67,20 @@ task as an issue (`issue-log.md`).
 
 Three things about a child's life the parent watches, because a report
 cannot show them:
-- **No shell outlives its child.** A child can report done while a shell
-  it started still runs: a wait loop, a test run, a server. After each
+- **No shell outlives its child.** A child can report done while its
+  shell still runs: a wait loop, a test run, a server. After each
   report, before the next child, the parent finds every tool shell started
   since the spawn, on every account, stops the child's, and names them in
-  the run report. Looking only for the task's own commands misses a
-  `bash` loop running `sleep`. [4]
+  the run report. A search for the task's own commands misses a
+  `sleep` loop. [4]
 - **A child that is waiting is not stuck.** A message to a subagent that
-  waits on its own run can end that run. Message it only when none of its
-  runs is left and it has stayed silent. [5]
-- **A child can also stall without a word.** When its API calls fail, a
-  subagent stops and no notice comes. A watchdog armed with each spawn
-  wakes the parent after a long silence; the parent then continues the
-  child on its own transcript, never starts the task over. [6]
+  waits on its own run can end that run. Message it only when no run of its
+  is left and it stayed silent. [5]
+- **A child can also stall without a word.** A subagent whose API calls
+  fail stops with no notice. A watchdog armed with each spawn
+  wakes the parent after a long silence; the parent continues the child
+  on its own transcript, never starts over. A check running
+  in the child's checkout is not silence. [6]
 
 ## After the last task
 **One review.** The drift audit holds the code to the spec, so a defect
@@ -200,6 +201,7 @@ what they must share is taken in turn behind a lock the row names.
 6. The records app's 002/T6: a child stopped 13 minutes in and was found 7.5 hours
    later, when the owner said "go on". 002/T8: a resumed child was
    flagged at once, so silence counts from when the watchdog is armed.
+   011: three full runs were called stalls.
 7. FruitFitz 029/T13: `/security-review` read the main folder's empty
    diff. The records app's 003: it failed on `origin/HEAD` after this file said so.
 8. The records app's 001/T15: a fix task's text, not an AC, said a failure notice
