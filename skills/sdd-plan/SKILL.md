@@ -27,6 +27,14 @@ tell me which.
    appointment's; web fills that field from the clinic chosen in its
    header, not the appointment's, and only the drift audit found that
    staff viewing another clinic's visits would be refused, `I37`.)
+   Before a plan calls an existing method in a new way (a filter field,
+   an option or a status it was not called with before), read the
+   method's body, not only its name and parameters: it may set what you
+   pass itself. (the clinics app's 012, 2026-12-18: the plan read a
+   draft through the repository's `findOne` with a draft status in its
+   filter; `findOne` set its own status after the filter, so the read
+   could only find a final appointment, and the fix would have cleared
+   a real bill's number. The task's child found it before any code.)
    When the client is not in the repos you can read (a mobile app, a
    partner), a plan that relies on it sending something looks for that
    something in the stored data first, and says what it found.
