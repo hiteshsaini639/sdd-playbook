@@ -121,7 +121,21 @@ link_playbook_checks() {
   return 0
 }
 
+# A lesson on a branch of the playbook, here or in its own checkout on this
+# machine (machine/unmerged-lessons), is said at every session start until
+# main holds it on GitHub.
+check_lessons() {
+  local lessons
+  [ -x playbook/machine/unmerged-lessons ] || return 0
+  lessons="$(playbook/machine/unmerged-lessons "$(pwd)/playbook" 2>/dev/null)" && return 0
+  [ -n "$lessons" ] || return 0
+  echo "lessons not in the playbook's main on GitHub: merge each into main the day it is written, then push (playbook/practices/multi-repo-sdd.md → Keeping the playbook current):"
+  printf '%s\n' "$lessons" | sed 's/^/  /'
+  return 0
+}
+
 check_pin
+check_lessons
 link_playbook_checks
 
 case "$mode" in

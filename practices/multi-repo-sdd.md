@@ -38,11 +38,13 @@ reaches a project only when its pin moves.
   pushed before the project commits the pin. When the push is refused
   because `main` moved, rebase onto it, push, then pin. A series of
   lessons goes to a `lesson/<slug>` branch, merged into `main` the same
-  day. A pin to a commit on no remote is one that no other clone can
-  check out, a cloud session's among them.
+  day, and its worktree and branch are deleted once `main` holds it. A
+  pin to a commit on no remote is one that no other clone can check out,
+  a cloud session's among them.
 - **Every pin moves when the playbook's `main` does.** After a push to
   it, run `playbook/machine/sync-projects`. It moves the pin of each
-  project listed in `~/.config/sdd-playbook/projects` and commits it,
+  project listed in `~/.config/sdd-playbook/projects` (the playbook's
+  own checkout is listed there too, as `<folder> playbook`) and commits it,
   pushing nothing; a project whose `main` takes only pull requests gets
   a branch in a worktree of its own. It skips a project and says why
   when its `playbook/` holds a lesson on no remote, it keeps copies of
@@ -57,7 +59,10 @@ reaches a project only when its pin moves.
 - **The session start says when it lags.** `hooks/link.sh --session`
   prints a line when the pin is on no remote branch, or behind `main` as
   of the last fetch, which it refreshes in the background at most twice
-  a day.
+  a day. It and `sync-projects` also list every branch, in the project's
+  `playbook/` or the playbook's own checkout, that holds a lesson not in
+  `main` on GitHub (`machine/unmerged-lessons`), until it is merged and
+  pushed.
 
 Learned 16 Dec 2026. A lesson of the health app sat in its `playbook/` on no
 remote, branched from an older `main`, while that pin was 33 lessons
@@ -65,7 +70,10 @@ behind. FruitFitz's was 58 behind. Nothing had said when to push a lesson
 or move a pin. On 18 Dec the pins were still 36 to 91 behind, and two
 projects' template copies lacked the AI section added a month before,
 though their pins had moved past it: a copy is carried by hand or not
-at all.
+at all. On 19 Dec six lesson branches, 15 lessons written 16–18 Dec,
+were found in folders beside the playbook's checkout, merged into no
+`main` and on no remote: the same-day merge was a rule nothing checked,
+so the session start now lists them.
 
 ## Linking specs to code
 Two-sided, because the commits live in different histories:

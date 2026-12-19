@@ -18,6 +18,7 @@ and the drift audit (`feature-loop.md` → After the last task).
 | No sweeping stage (`git add -A`, `git commit -a`), no `--no-verify` | the Claude Code guard |
 | An amend names the commit it rewrites: `[ "$(git rev-parse HEAD)" = <sha> ] && git commit --amend` (`side-sessions.md`) | the Claude Code guard |
 | No wait loop (`while`, `until`) over `pgrep -f` or `pkill -f`: it matches its own shell and never ends | the Claude Code guard, which skips heredoc bodies and single-quoted text, so a doc or a message that names the rule passes [2] |
+| A lesson on a playbook branch is merged into `main` and pushed the day it is written (`multi-repo-sdd.md` → Keeping the playbook current) | `machine/unmerged-lessons`, listed at every session start (`link.sh --session`) and by `sync-projects` |
 | A constitution rule code can break (an enum stored by ordinal, a client list restating the server's) | a test or lint in that product repo, under its **Checks** |
 | Nothing merges into `main` with a red check | the host's branch protection |
 

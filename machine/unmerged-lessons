@@ -1,0 +1,68 @@
+#!/bin/bash
+# Lists the playbook's branches that hold commits not yet in its main on
+# GitHub, so a lesson written on a branch is merged and pushed, not left in
+# a folder. The practice: playbook/practices/multi-repo-sdd.md -> Keeping
+# the playbook current. sync-projects and hooks/link.sh --session run it.
+#
+#   unmerged-lessons [<playbook clone>...]
+#
+# It looks at the clones named and at each folder listed with `playbook`
+# after it in ~/.config/sdd-playbook/projects (or the file SDD_PROJECTS
+# names): the playbook's own checkout on this machine. A clone's worktrees
+# share its branches, so each repo is read once. Branches are measured
+# against origin/main as last fetched: nothing is fetched or changed.
+# One line per branch, nothing when all are in; the exit is 1 when it
+# printed a line.
+# (18 Dec 2026: six lesson branches, 15 lessons, sat for up to three days in
+# folders beside the playbook, merged into no main and on no remote.)
+set -u
+
+clones=("$@")
+list="${SDD_PROJECTS:-$HOME/.config/sdd-playbook/projects}"
+if [ -f "$list" ]; then
+  while read -r dir mode _; do
+    [ "${mode:-}" = playbook ] && clones+=("${dir/#\~/$HOME}")
+  done < "$list"
+fi
+
+commits() { [ "$1" = 1 ] && echo "1 commit" || echo "$1 commits"; }
+found=0
+seen=" "
+for clone in "${clones[@]}"; do
+  top="$(git -C "$clone" rev-parse --show-toplevel 2>/dev/null)" || continue
+  # An empty playbook/ answers git with the project's repo: not a playbook.
+  [ "$top" = "$(cd "$clone" && pwd -P)" ] || continue
+  common="$(git -C "$top" rev-parse --path-format=absolute --git-common-dir)"
+  case "$seen" in *" $common "*) continue ;; esac
+  seen="$seen$common "
+  git -C "$top" rev-parse -q --verify 'origin/main^{commit}' >/dev/null || continue
+  local_main=()
+  git -C "$top" rev-parse -q --verify refs/heads/main >/dev/null && local_main=(refs/heads/main)
+  name="${top/#$HOME/\~}"
+  while IFS='|' read -r branch date wt; do
+    if [ "$branch" = main ]; then
+      n="$(git -C "$top" rev-list --count origin/main..refs/heads/main)"
+      what="main holds $(commits "$n") not pushed"
+    else
+      # One merged into main but not pushed is in main's line already.
+      if [ "${#local_main[@]}" -gt 0 ] \
+         && git -C "$top" merge-base --is-ancestor "refs/heads/$branch" refs/heads/main; then
+        continue
+      fi
+      # A commit main holds as another (a rebase, a cherry-pick) is in.
+      n="$(git -C "$top" rev-list --count --cherry-pick --right-only --no-merges \
+             "origin/main...refs/heads/$branch")"
+      what="branch $branch holds $(commits "$n") not in main"
+    fi
+    [ "$n" -gt 0 ] || continue
+    where=""   # a linked worktree's folder; a submodule reports its git dir
+    if [ -n "$wt" ] && [ "$wt" != "$top" ] \
+       && [ "$(git -C "$wt" rev-parse --show-toplevel 2>/dev/null)" = "$wt" ]; then
+      where=", in ${wt/#$HOME/\~}"
+    fi
+    echo "$name: $what (last $date)$where"
+    found=1
+  done < <(git -C "$top" for-each-ref --no-merged origin/main \
+             --format='%(refname:short)|%(committerdate:short)|%(worktreepath)' refs/heads/)
+done
+[ "$found" = 0 ]
