@@ -16,13 +16,29 @@ it first; where it and this file differ, it wins.
    - T1 is the enum/schema change if there is one. T2 is the failing AC tests.
      **Its text asks that each test be red for the missing feature alone:**
      the agent passes a hand-written sample of the markup or answer the plan
-     names through the test's own helpers once, and sees it pass; a fake
-     of a repository or service method answers in that method's own
-     return type, built as the real one builds it (a field it drops is
-     dropped), so no test passes on data production never has (the records app's
-     005/T7: T2's fake `getById` returned the whole record, the real one
-     drops the clinic and creator the edit hook needed; only T7's compile
-     error found it); a test of
+     names through the test's own helpers once, and sees it pass; a
+     repository is faked at the database driver alone: the test runs the
+     repository's own methods over a fake collection (`find`,
+     `insertOne`, `updateOne`), so what it stores and returns is what
+     production stores and returns; a service method the test cannot run
+     answers in its own return type, built as the real one builds it (a
+     field it drops is dropped). No test passes on data production never
+     has (the records app's 005/T7: T2's fake `getById` returned the
+     whole record, the real one drops the clinic and creator the edit hook
+     needed, and only T7's compile error found it; then 005/T18, with
+     the "built as the real one" rule already written: a fake
+     `createRecord` stored the whole upload, the real one copies a fixed
+     list of fields and dropped the clinic, so every wellness record was
+     linked and never sent, found only in the sandbox); a record the test deletes, edits or moves is put in
+     that state the way the product's own route puts it (the records
+     app's 005/T11: every "deleted reading" test set `deletedAt`, but the
+     app deletes a reading by removing its marker, and only the drift
+     audit found that shape untested); a test of who may do something
+     goes through the route with that login's roles, never by handing the
+     service the actor it would get (the records app's 005/T13: a
+     "Doctor's edit is saved" test passed the service a Doctor actor the
+     route never sends, so it missed the family check that refuses every
+     Doctor); a test of
      where something sits bounds it on both sides (after this heading and
      before the next one), not on one. (Life-app 008, 22 Nov 2026: a text
      helper read every tag as a space, so no correct markup could meet the
