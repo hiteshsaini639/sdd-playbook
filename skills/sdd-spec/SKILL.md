@@ -17,6 +17,12 @@ it first; where it and this file differ, it wins.
    the changes the additions' **The template** section makes. (A project that
    still keeps its own `specs/_templates/` uses that copy until it switches:
    `playbook/practices/multi-repo-sdd.md` → Keeping the playbook current.)
+   Check that NNN is still free when you create the folder and again before
+   you commit: a session working in parallel can take it while you
+   interview, and a number named in a handoff prompt is older still.
+   Learned on the records app (17 Dec 2026): a prompt named 010, free at
+   step 1; another session committed its own 010 during the interview, and
+   only a changed `system.md` showed it before the folder was made.
 4. Interview me: ask the minimum questions needed to fill Goal, user stories,
    and non-goals. Do not guess. When a question's options rest on how the
    code works today (a field exists, the data records who or where), read
