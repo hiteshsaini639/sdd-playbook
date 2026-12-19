@@ -77,15 +77,15 @@ own limit as the only clock. Never a short fixed wait, and never the test
 library's default wait, chosen because it passed on an idle machine: a
 loaded machine or a CI runner misses it, and the next test fails on what
 the first left behind. A fourth failure of this kind makes it a check
-(`machine-checks.md`). [6]
+(`machine-checks.md`). [6] A test of how long something takes sets its
+limit from the user's budget, not the workstation's time: CI's runner is
+slower. [13]
 
-The event must also be one the test can see change. Postgres reads
-`pg_stat_activity` once per transaction and keeps that snapshot, so a
-test that polls it for "the other request is now waiting on my lock"
-asks from its own connection outside any transaction, never from the one
-holding the lock: from inside, the first poll's answer is the only one it
-will ever get, and the test passes only where the other request happens
-to arrive first. [7]
+The event must also be one the test can see change. Postgres snapshots
+`pg_stat_activity` once per transaction, so a test polling it for "the
+other request now waits on my lock" asks from its own connection outside
+any transaction, never from the one holding the lock, whose first answer
+is its only one. [7]
 
 ## Tests run in one time zone everywhere
 When setting up a repo's test scripts, pin the time zone they run in (`TZ`),
@@ -190,3 +190,6 @@ standing breach.
     made for a regulator's file, found four critical findings in the
     backend's embedded Tomcat and twelve high in web's HTTP client, all of
     them already on production.
+13. FruitFitz 035 `RISK_repeat_check_in_time`: 50 ms against about 40 ms on
+    the workstation, best of five; the pull request's runner took 107 ms
+    (#60, 19 Dec 2026). Set to 250 ms, under a draft's one-second budget.
