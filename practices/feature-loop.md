@@ -35,7 +35,8 @@ verbatim, its `Read:` list as the file budget, its verify and commit
 lines, the tick procedure, findings from earlier tasks that change this
 one, open issues in its files, the machine's row, and how to read
 (`token-budgets.md` → Other levers). The child should never need the
-parent's conversation.
+parent's conversation. It is built whole in a file and read back before
+spawning: no placeholder. [9]
 
 Three things go in as they stand, never paraphrased or added to:
 - **The project's check commands** (its Checks), each through the
@@ -61,12 +62,11 @@ small spec note — the parent records and moves on.
 
 ## After each child
 The parent checks the child's claims against the repos (commit exists, box
-ticked, shas recorded) instead of trusting the report, applies any finding
-that affects later tasks, and files anything the child noticed outside its
+ticked, shas recorded) instead of trusting the report, applies findings
+that affect later tasks, and files anything the child noticed outside its
 task as an issue (`issue-log.md`).
 
-Three things about a child's life the parent watches, because a report
-cannot show them:
+Three things a report cannot show, which the parent watches:
 - **No shell outlives its child.** A child can report done while its
   shell still runs: a wait loop, a test run, a server. After each
   report, before the next child, the parent finds every tool shell started
@@ -98,10 +98,9 @@ is an issue (`issue-log.md`). A fix task changes only what its ACs state:
 behaviour its text adds with no AC has no test. [8] A finding the parent
 judges wrong goes in the report with the reason, never silently dropped.
 
-**What to understand.** The owner approves every spec and plan and answers
-every stop, and each answer is only as good as the owner's grasp of the
-code underneath. Children write the code and the parent reads reports, so
-nothing else in the loop builds that grasp. The report ends with five
+**What to understand.** Each answer the owner gives is only as good as the
+owner's grasp of the code, which children write while the parent reads
+reports, so nothing else in the loop builds that grasp. The report ends with five
 lines:
 - the one idea the feature rests on;
 - the riskiest change, with repo, file and line;
@@ -207,3 +206,5 @@ what they must share is taken in turn behind a lock the row names.
 8. The records app's 001/T15: a fix task's text, not an AC, said a failure notice
    should name "the statuses known by then"; a failed push was reported
    `OK`.
+9. FruitFitz 036/T1: the prompt went out with a placeholder where the shared
+   rules belonged; they followed by message, once the child had started.
