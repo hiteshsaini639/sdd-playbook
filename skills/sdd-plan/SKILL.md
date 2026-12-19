@@ -35,6 +35,12 @@ tell me which.
    filter; `findOne` set its own status after the filter, so the read
    could only find a final appointment, and the fix would have cleared
    a real bill's number. The task's child found it before any code.)
+   Before a plan puts a new refusal inside an existing method, list the
+   method's callers and what each is for: one may exist to do what the
+   check refuses. Refuse by default, and let that caller say otherwise by
+   name. (the clinics app's 013, 2026-12-19: "a record's patient never
+   changes" went into the method the doctor's "Tag patient" dialog uses
+   to set a record's patient; as planned, every tag would have failed.)
    When the client is not in the repos you can read (a mobile app, a
    partner), a plan that relies on it sending something looks for that
    something in the stored data first, and says what it found.

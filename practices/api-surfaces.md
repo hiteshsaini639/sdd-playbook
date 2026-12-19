@@ -86,6 +86,23 @@ the road, where a corrected expense of 5,000 was silently kept as 500.
   quotes it, and offers to send the new words as a new message under a
   new key.
 
+## Logs
+- **No personal data, no credential, no body.** A line names people and
+  records by id, and a body by its field names (`Object.keys(body)`); a
+  value that matters becomes `hasMobile: true`.
+- **Start from what logs every request.** Before a spec cleans a log line,
+  or promises a log holds no personal data, read the request logger, the
+  answer logger and the job queue's, and what each writes at every level.
+  Then list the lines by a script over every logger call, not from the
+  issue that named a few. (the clinics app's 013, 2026-12-19: the spec
+  named five lines. A script found 18 more during the build, and the last
+  audit found the middleware that had logged every request's whole body,
+  an identity number's OTP included, since 2022, before any guard ran.)
+- **Keep it so with a test** that reads the source's logger calls and
+  fails on a forbidden name. It cannot see a personal value under a
+  harmless name (`patientId` that holds an address), so such a line has a
+  test of its own.
+
 ## Health
 `/healthz` sits outside the versioned surface and **queries the database**.
 A process that is listening is not a process that can serve, and a constant

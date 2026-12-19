@@ -31,7 +31,7 @@ Read the one practice you need. Do not read all of them.
 | Learned something, or a mistake came back; releasing to production | `practices/learning-loop.md` |
 | Starting a new project | `practices/new-project.md` |
 | Replacing an old system | `practices/rebuild-from-legacy.md` |
-| Shaping an API, its errors and limits | `practices/api-surfaces.md` |
+| Shaping an API, its errors, limits and logs; taking personal data out of logs | `practices/api-surfaces.md` |
 | Building login, tokens, sessions | `practices/auth-sessions.md` |
 | Building roles and permissions | `practices/permissions.md` |
 | Many CRUD entities and admin screens | `practices/declarations.md` |
