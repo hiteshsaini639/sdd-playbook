@@ -61,7 +61,7 @@ first project to use a row fills it in (`learning-loop.md`).
 ### Photos: tag, sort, search
 | Job | Model (licence) | Run with | Tried |
 |---|---|---|---|
-| Search photos by words, tag them, find duplicates | CLIP, SigLIP (MIT, Apache 2.0) | open_clip | |
+| Search photos by words, tag them, find duplicates | CLIP, SigLIP (MIT, Apache 2.0) | open_clip | 20 Dec 2026, CLIP `ViT-B-32` (600 MB): of 30 photos a place, 45 places, picked those of the place, not someone posing, by "a landmark" against "a portrait"; about 5 min on the laptop. OpenCV's face finder missed most faces |
 | Caption, find objects, read text in a photo | Florence-2 (MIT) | transformers | |
 | Ask a question about a photo | Qwen2.5-VL 7B (Apache 2.0), Gemma 3 4B (Gemma terms) | Ollama `qwen2.5vl:7b`, `gemma3:4b` | |
 | A photo library with search and faces | Immich (AGPL), self-hosted | its compose file | |
