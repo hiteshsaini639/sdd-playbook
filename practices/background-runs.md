@@ -24,6 +24,14 @@ reads them before its first long or background run.
 - **A server is stopped by its own pid:** the one listening on its port
   (`ss -ltnp`), or the one its start-up line prints. `$!` is the shell or
   wrapper that launched it; killing that leaves the server running.
+- **A program and everything under it is stopped as a group, then
+  looked for by what it runs.** `kill -- -<pgid>` takes the whole process
+  group (`ps -o pgid= -p <pid>`); a hand-written walk of the tree misses a
+  level easily (in bash, a recursive function whose loop variable is not
+  `local` prints the wrong pids). Then look for it by its own command line
+  (the folder, model or prompt file it was given), not only by its
+  launcher's name: a child whose launcher died is adopted by init and
+  runs on unseen.
 - **A network command gets a time limit:** `timeout 120 git push …`, and
   one retry if it times out. With none, a dead connection waits forever,
   and the child sits "waiting on its own work" with nothing to show.
@@ -65,5 +73,11 @@ reads them before its first long or background run.
   ended in `awk '…{print; fflush()}'`, and `mawk` held every line from
   08:28: a send the owner was asking about went unreported for 18
   minutes. Run over the file's lines, that pipe would have passed.
+- The group: the clinics app's 018/T10 (22 Dec 2026). A child on the
+  wrong account was stopped by a recursive bash function walking its
+  tree; the loop variable was global, so the child's own `claude` process
+  was never in the list. The check afterwards looked for the launcher's
+  name, found none, and said "nothing left". The orphan worked on in the
+  same worktrees for five minutes beside its replacement, which found it.
 - Stop what you started: one child's three wait loops ran for 85 minutes
   unnoticed (`feature-loop.md` → After each child).
