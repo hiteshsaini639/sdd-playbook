@@ -35,6 +35,11 @@ framework. Each rule below cost a real project time when it was missing.
 | reset token | 60 min, single use |
 
 - The client refreshes ahead of expiry while in use.
+- **A timer is not use.** Before adding a count or a list that reads itself every
+  minute, make its request use the token at hand and never renew it, or an open
+  tab on an empty desk stays signed in until the absolute limit. When the token
+  has run out it skips the read, and reads again when the window gets the focus.
+  Test it with the clock moved past the idle limit and nobody touching the page. [3]
 - When a session does end, a **re-login dialog opens over the current
   screen** and the unsaved form survives. A redirect that throws away
   half-typed work is how a tool earns a bad name.
@@ -94,3 +99,6 @@ must be a way in that is not a SQL console, or the SQL console becomes the way.
    read the first version of the counter and saw what a day of right sign-ins
    from one router would do. The renewal was seen in a test that sent a request
    while a password change was under way.
+3. A school's new admin, 23 Dec 2026: a menu count of new inquiries, read each
+   minute, renewed the session each time, so the eight-hour idle limit never
+   came. Found in the review before the merge; every test had passed.

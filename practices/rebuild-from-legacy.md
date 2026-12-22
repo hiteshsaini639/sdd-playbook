@@ -37,6 +37,19 @@ often not what anyone says it does.
   22 Dec 2026: "66 answers, 0 differ" held three money endpoints that had
   refused the script's own badly formed questions; a planted one-rupee change
   that went unnoticed showed it.)
+- **While the old app is still live, it is still looked after.** Run its package
+  audit when the rebuild starts and at each release of the new one, not only the
+  new one's, and put its security updates out on their own. (A school's app,
+  23 Dec 2026: the new platform's audit was clean at every step, and nobody had
+  run the old one's, which was the one on the internet.)
 - A migration maps every legacy value somewhere, including misspellings and
   orphans (`spec-driven-development.md`). It is re-runnable via `legacy_id`
   (`data-conventions.md`).
+
+## The switch
+- **List the old app's routes that need no sign-in, and say what each answers
+  after the switch.** Moving its pages does not close the api behind them. One
+  left open goes on publishing the old copy, so a record deleted in the new
+  system, at someone's request, is still there to read. (A school's app, 23 Dec
+  2026: the old open list of results still named students the new admin could
+  have erased. It answers 410 from the switch on.)

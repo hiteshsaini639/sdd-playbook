@@ -32,7 +32,11 @@ Use checks that a person never sees and never has to solve:
 - Limits per network address and per sender (their phone or email),
   answered with 429 and `Retry-After` (`api-surfaces.md` → Rate limits).
   The people in one shop or office often share one address, so set that
-  limit with this in mind.
+  limit with this in mind. Count an IPv6 visitor by the first half of the
+  address (its /64): one connection holds all the rest, and a script that
+  takes a new one for each send is never stopped. The same holds for the
+  sign-in's limit per address. (A school's website, 23 Dec 2026, found in
+  review.)
 - A send caught by a trap gets the same success answer as a real one and
   saves nothing, so the script learns nothing. One info line says which
   trap caught it.
