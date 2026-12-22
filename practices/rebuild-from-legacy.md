@@ -31,6 +31,12 @@ often not what anyone says it does.
 - **Code written knowingly wrong to bridge the gap** (a shim, a hard-coded
   value until the real source exists) is listed in one place with its file,
   the event that removes it, and the test that fails when it goes.
+- **Comparing old and new side by side:** a match counts only for a real answer,
+  so the script fails on any error status, even the same one on both sides. Then
+  change one value on one side and see the script notice it. (A school's app,
+  22 Dec 2026: "66 answers, 0 differ" held three money endpoints that had
+  refused the script's own badly formed questions; a planted one-rupee change
+  that went unnoticed showed it.)
 - A migration maps every legacy value somewhere, including misspellings and
   orphans (`spec-driven-development.md`). It is re-runnable via `legacy_id`
   (`data-conventions.md`).
