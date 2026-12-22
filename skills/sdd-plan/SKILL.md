@@ -72,4 +72,13 @@ tell me which.
    validator with zero errors; the ABDM PHR app's parser assumed every
    activity names an outcome, as NRCES's example does, and showed a blank
    page. Only the sandbox run found it, after the review.)
+   On a document database, every id a route takes from outside (a
+   transaction, a reference, a token) is a risk with its own `RISK_` test:
+   a query operator in its place (`{"$in": […]}`) is refused at the parser,
+   and every store that reads or writes by it takes text alone. A guard
+   that answers "not found" to an operator is not enough: the next branch
+   may treat "not found" as "go on". (the records app's 019, 23 Dec 2026:
+   the search read its ids as text, but `init` did not; an operator as the
+   transaction id read as "no offer", matched the offer's OTP in the store
+   and sent it to the caller's phone. Only the security review found it.)
 10. Stop and show me. Do not write tasks or code.
