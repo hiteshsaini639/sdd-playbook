@@ -47,6 +47,16 @@ Choices every table makes the same way, so nobody chooses them per table.
   has connections. (22 Dec 2026: a shop's back office logged "over today's
   limit" that way; 14 presses at once hung the api. The fault had been copied
   through four features before a review tried it.)
+- **A check made on a read taken before the transaction is no check.** When a
+  save decides from the row it changes (who may change it, what it was), lock
+  the row inside the transaction, read it again, and decide and write from
+  that read. Otherwise somebody else's change lands in between, and a save
+  that writes back every column undoes it. Lock in a statement of its own: one
+  query that locks and joins can still see the joined tables as they were
+  before the wait. Test it with the other change held uncommitted on a second
+  connection. (23 Dec 2026: in a shop's back office, saving a person's new
+  name at the moment an owner disabled them switched them back on. A review
+  found it.)
 - **Destructive tooling refuses any database not marked disposable.** Test
   suites refuse to run unless the database name says "test". No override flag:
   a flag is what someone passes at 2 a.m.

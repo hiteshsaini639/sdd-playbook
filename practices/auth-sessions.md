@@ -40,15 +40,26 @@ framework. Each rule below cost a real project time when it was missing.
   half-typed work is how a tool earns a bad name.
 - A password change, a reset or a disabled account revokes every refresh token
   of that user at once.
+- **A tab holds back its token renewal while its own password change waits for
+  its answer.** The change ends the session the tab's old cookie names. A
+  renewal sent meanwhile carries that cookie and is refused, and the refusal
+  clears the cookie the change has just set: the person who changed their
+  password is signed out. Any screen that polls sends one. [2]
 
 ## Login
 - Throttle on three axes: IP, identifier, and the IP-and-identifier pair. Add
   delay on failures and lock an identifier briefly (about 15 minutes).
   **Never lock durably**: a permanent lock is a denial of service anyone can
   trigger against a known name.
-- **Count the attempt before checking the password**, and give it back on
-  success. Counted after, guesses sent at the same moment all find the
-  counter at zero. Test the limit with 30 guesses at once, not in turn. [1]
+- **Count the attempt before checking the password.** Counted after, guesses
+  sent at the same moment all find the counter at zero. Test the limit with
+  30 guesses at once, not in turn. [1]
+- **Hold an attempt under way apart from the wrong ones**, and refuse when
+  the two together reach the limit. It then becomes a wrong one or is let go,
+  in a `finally`, so an error leaves nothing held. **Only a wrong one moves
+  the window.** Counted as wrong and taken back, each right sign-in still
+  pushes a shared address's window forward, so a busy shop's typing mistakes
+  of a day add up and lock everyone out. [2]
 - **Open the session only if the password checked is still the stored one**,
   under the row's lock, or a sign-in under way outlives the change. [1]
 - Log what was typed as the name only if it has a name's form: people type
@@ -79,3 +90,7 @@ must be a way in that is not a SQL console, or the SQL console becomes the way.
    passed every test. A review by hand, each attack written as a test first,
    found 18 of 30 simultaneous guesses checked where 5 were allowed, tokens
    that outlived a password change, and text typed in the wrong box logged.
+2. A shop's back office, 22 Dec 2026, carrying the same fixes across. Its plan
+   read the first version of the counter and saw what a day of right sign-ins
+   from one router would do. The renewal was seen in a test that sent a request
+   while a password change was under way.
