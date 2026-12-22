@@ -38,6 +38,15 @@ Choices every table makes the same way, so nobody chooses them per table.
   re-runnable (upsert on it) and traceable a year later.
 - **Migrations** are hand-written, reviewed files, applied in order and never
   edited once applied. No schema-diffing at boot.
+- **Inside a transaction, every statement goes through that transaction.**
+  When writing one that takes a lock, look for a call that quietly uses
+  another connection: an audit line, a log, a helper that reads. It waits
+  for a free connection while the requests holding the pool wait for the
+  lock, and the whole api stops until a restart. Decide inside, end the
+  transaction, then record. Test it with more requests at once than the pool
+  has connections. (22 Dec 2026: a shop's back office logged "over today's
+  limit" that way; 14 presses at once hung the api. The fault had been copied
+  through four features before a review tried it.)
 - **Destructive tooling refuses any database not marked disposable.** Test
   suites refuse to run unless the database name says "test". No override flag:
   a flag is what someone passes at 2 a.m.

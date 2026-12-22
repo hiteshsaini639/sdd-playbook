@@ -86,6 +86,17 @@ the road, where a corrected expense of 5,000 was silently kept as 500.
   quotes it, and offers to send the new words as a new message under a
   new key.
 
+## Acting on what the page shows
+When adding a button that approves, accepts, discards or withdraws
+something others can also change, the request says which version the page
+shows, and the server refuses another (409). The page then shows what is
+there now. An address that names only the parent ("this date's draft", "this
+month's plan") acts on whatever is there by then, which nobody has read. The
+id alone is not enough where the thing can be edited in place: send a version
+that covers its content. (22 Dec 2026: a shop's back office approved, from a
+tablet left open, a draft made since on the PC. Two older features had the
+same fault.)
+
 ## Health
 `/healthz` sits outside the versioned surface and **queries the database**.
 A process that is listening is not a process that can serve, and a constant

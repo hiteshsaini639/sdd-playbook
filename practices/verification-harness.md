@@ -73,19 +73,21 @@ tests the two changes together, and the merge writes nothing new. [5]
 ## A test waits on the event, not the clock
 When writing a test that waits for something (a page loaded, a dialog
 closed, a request answered), wait on that thing itself, with the runner's
-own limit as the only clock. Never a short fixed wait, and never the test
-library's default wait, chosen because it passed on an idle machine: a
-loaded machine or a CI runner misses it, and the next test fails on what
+own limit as the only clock. Never a short fixed wait, nor the test
+library's default one, chosen because it passed on an idle machine: a
+loaded machine or CI runner misses it, and the next test fails on what
 the first left behind. A fourth failure of this kind makes it a check
 (`machine-checks.md`). [6] A test of how long something takes sets its
 limit from the user's budget, not the workstation's time: CI's runner is
 slower. [13]
 
-The event must also be one the test can see change. Postgres snapshots
+The event must be one the test can see change. Postgres snapshots
 `pg_stat_activity` once per transaction, so a test polling it for "the
-other request now waits on my lock" asks from its own connection outside
-any transaction, never from the one holding the lock, whose first answer
-is its only one. [7]
+other request waits on my lock" asks outside any transaction, never from
+the lock's holder. [7]
+
+A test that swaps the clock stops a poll with the timers it was started
+with, or never ends. [14]
 
 ## Tests run in one time zone everywhere
 When setting up a repo's test scripts, pin the time zone they run in (`TZ`),
@@ -193,3 +195,5 @@ standing breach.
 13. FruitFitz 035 `RISK_repeat_check_in_time`: 50 ms against about 40 ms on
     the workstation, best of five; the pull request's runner took 107 ms
     (#60, 19 Dec 2026). Set to 250 ms, under a draft's one-second budget.
+14. FruitFitz 037/T9 (Dec 2026): a poll cleared under mocked timers kept its
+    real interval, and the test run hung.

@@ -82,6 +82,13 @@ agent must remember does not stop this. The test command itself does.
   of setup per worktree. The lock is the smaller first step, and the same
   pattern serves anything else the checkouts share.
 
+**A check database shared by every branch** keeps the migrations of the
+branch that last filled it, so one that was renumbered or never merged fails
+the check on another branch. Give each checkout its own, or a fresh one each
+run. Until then, read a migration error there against the migrations the
+database says it has. (21 Dec 2026: a production-image check failed on a
+number another feature had drafted and since renumbered.)
+
 ## When the work meets
 A commit on a shared branch is pushed as soon as it is made, so the other
 session pulls a small change rather than a conflict. Where both must

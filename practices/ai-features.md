@@ -7,11 +7,9 @@ billing to set up, quick to start.
 
 ## Look for it in every feature
 Almost every app has a step a model can take off someone's hands: a photo
-to read, a voice note to write down, a bill or a PDF to turn into fields,
-a list to sort, a reply or a summary to draft, a language to translate, a
-search that should find what was meant. So each spec looks for one
-(`sdd-spec`, the spec's AI section) and names it, or says None and why.
-The owner's call (22 Nov 2026): AI belongs in almost every app.
+to read, a voice note to write down, a bill to turn into fields, a list
+to sort, a reply to draft, a text to translate, a search by meaning. So each spec looks for one
+(`sdd-spec`, the spec's AI section) and names it, or says None and why. [3]
 
 **Which model**, in this order:
 1. **A free model on our own machine** when the job is one narrow thing:
@@ -28,8 +26,7 @@ sent listed, the answer as data, a person accepts, its failure kinds, a
 stand-in in the tests. It records the time a call took in place of tokens.
 
 ## Pick the shape first
-Two shapes for two kinds of job. Decide before anything else; the rest of
-this file differs by it.
+Two shapes for two jobs. Decide first.
 
 | | Answer only | Agent |
 |---|---|---|
@@ -54,7 +51,9 @@ void that one" as data, and the app writes them through its own checks.
    and repairs the answer against its own rows before storing it: an unknown
    person becomes nobody, a past date is cleared, a loop is cut, too few
    usable items is a failure. The fixed instructions live in code and say
-   the user's text is data.
+   the user's text is data. They also say **who will read the answer**,
+   and what it must not repeat where they may not see all that was sent. The
+   person who accepts looks for it too. [2]
 4. **A person accepts** (answer only). The accept runs as that person,
    through the same checks as the same thing typed by hand, and what it
    creates says it came from an AI.
@@ -183,3 +182,8 @@ small, known group.
    to accept, and a small trip app whose worker runs a skill headless over
    an inbox. Both reach Claude through the Claude CLI on the owner's own
    subscription.
+2. The same back office, 22 Dec 2026: the AI that arranges staff cover was
+   sent scorecard results, absence counts and the owner's private notes, and
+   its reasons went to the managers and a WhatsApp group. Nothing told it so
+   until the review.
+3. The owner's call, 22 Nov 2026: AI belongs in almost every app.

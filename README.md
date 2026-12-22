@@ -91,7 +91,7 @@ grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 - `practices/learning-loop.md` — the same mistake never twice: each lesson written at once where it is read when it matters, a repeat made a check; at a release, the findings
 - `practices/new-project.md` — the checklist that sets a new project up for all of this
 - `practices/rebuild-from-legacy.md` — the old system as evidence: tag, inventory, count, cite
-- `practices/api-surfaces.md` — one database client, public vs admin surfaces, errors, limits, resends, health
+- `practices/api-surfaces.md` — one database client, public vs admin surfaces, errors, limits, resends, acting only on what the page shows, health
 - `practices/auth-sessions.md` — access and refresh tokens, expiry, throttling, reset, bootstrap
 - `practices/permissions.md` — roles as data, (role, type, verb), enforced by the route generator
 - `practices/declarations.md` — one declaration per entity generates API, validation and admin screens
