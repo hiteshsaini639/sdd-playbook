@@ -2,13 +2,13 @@
 
 How a product calls an AI model so that what it sends, what it gets back
 and what the answer may do are decided once. [1] The Claude CLI on the
-owner's own subscription is right for an owner-only first phase: no
-billing to set up, quick to start.
+owner's own subscription suits an owner-only first phase: no billing to
+set up.
 
 ## Look for it in every feature
 Almost every app has a step a model can take off someone's hands: a photo
-to read, a voice note to write down, a bill to turn into fields, a list
-to sort, a reply to draft, a text to translate, a search by meaning. So each spec looks for one
+or a bill to read, a voice note to write down, a list to sort, a reply to
+draft, a translation, a search by meaning. Each spec looks for one
 (`sdd-spec`, the spec's AI section) and names it, or says None and why. [3]
 
 **Which model**, in this order:
@@ -19,14 +19,13 @@ to sort, a reply to draft, a text to translate, a search by meaning. So each spe
    writing: a plan, a reply, what a person meant.
 3. **Both**, when a job has both halves: the local model turns the photo
    or the recording into text, and Claude judges the text, for a fraction
-   of what the media would cost.
+   of the cost.
 
-A local model in the app keeps the rules below: its own seam, what is
-sent listed, the answer as data, a person accepts, its failure kinds, a
+A local model in the app keeps every rule below, with its own seam and a
 stand-in in the tests. It records the time a call took in place of tokens.
 
 ## Pick the shape first
-Two shapes for two jobs. Decide first.
+Two shapes:
 
 | | Answer only | Agent |
 |---|---|---|
@@ -36,8 +35,8 @@ Two shapes for two jobs. Decide first.
 | A user's text can | make the answer wrong; the checks and the person catch it | steer the agent to anything its tools reach |
 | Tests | a stand-in gives fixed answers; every path is tested | the skill is not unit-testable; bound it instead |
 
-Default to **answer only**. Take the agent only when the job cannot be done
-without tools, and then bound it (below). A job that looks like an agent's
+Default to **answer only**. Take the agent only when the job needs tools,
+and bound it (below). A job that looks like an agent's
 is often an answer plus a little code: the AI returns "add this expense,
 void that one" as data, and the app writes them through its own checks.
 
@@ -55,7 +54,7 @@ void that one" as data, and the app writes them through its own checks.
    and what it must not repeat where they may not see all that was sent. The
    person who accepts looks for it too. [2]
 4. **A person accepts** (answer only). The accept runs as that person,
-   through the same checks as the same thing typed by hand, and what it
+   through the same checks as typing it by hand, and what it
    creates says it came from an AI.
 5. **Recorded and limited.** Each call records who asked, for what, the
    outcome, the model and the tokens. Each feature has a daily limit per
@@ -68,10 +67,10 @@ void that one" as data, and the app writes them through its own checks.
    `unavailable`, `plan_limit`, `declined`, `unusable`, each with a sentence
    and Try again. The provider's output can echo the sign-in, so it never
    leaves the seam.
-8. **Long calls run in the background.** A call can take a minute. The
-   request stores a `working` row and answers at once; the work runs on
-   under a timeout; the page reads the row every few seconds until it is
-   done or failed. A row still `working` after a few minutes (the server
+8. **Long calls run in the background.** The request stores a `working`
+   row and answers at once; the work runs under
+   a timeout; the page reads the row every few seconds until it
+   ends. A row still `working` after a few minutes (the server
    restarted mid-call) is failed the next time it is read.
 
 ## Answer only: the CLI as a child that can only answer
@@ -176,6 +175,10 @@ small, known group.
   from the child; the folder is empty at the start and gone at the end.
 - Show they bite: give the child the server's environment, or misread the
   allowance reply, and each goes red.
+- Changed instructions run on the real model, old text against new, eight
+  times each, with a context as long as the live one. A script works out
+  the right answer, and every reply is read. To have it name what is
+  missing, say how to look. [4]
 
 ## Where these rules came from
 1. A shop's back office, where the AI drafts a goal's steps for the owner
@@ -187,3 +190,8 @@ small, known group.
    its reasons went to the managers and a WhatsApp group. Nothing told it so
    until the review.
 3. The owner's call, 22 Nov 2026: AI belongs in almost every app.
+4. The staff cover's first real use, 23 Dec 2026: told only to say what an
+   arrangement "cannot cover", the AI left a shop's last hour empty and did
+   not say so. A one-paragraph stand-in for the 8,000-character business
+   brief hid the fault; the full one showed it in 3 of 8 runs. The first
+   new text passed the script and still wrote one garbled sentence.
