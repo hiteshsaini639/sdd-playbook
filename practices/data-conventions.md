@@ -13,6 +13,15 @@ Choices every table makes the same way, so nobody chooses them per table.
   set time, or that a person or a regulator may have erased, has a purge
   or anonymise path, and the spec's Data kept names it and what becomes
   of the copies in backups.
+- **A sample made from a real record is checked with its covers off.** A
+  PDF can keep what it seems to hide: text under a banner, or a black box
+  that is only an annotation. Before such a file is served or committed,
+  read its text layer, details and attachments, and look at every page
+  rendered without annotations (`pdftoppm -hide-annotations`). An invented
+  person is better than a covered one. If it must be covered, save each
+  page as one flat picture. (22 Dec 2026: a health app served three such
+  files to its clinicians. The first check read the text layers alone and
+  passed the third, whose boxes came off.)
 - **Time:** `timestamptz`, stored UTC, **rendered in the viewer's time zone**.
   Exports carry an explicit zone. A business date that is not the UTC calendar
   date (a shop's trading day) is its own column with its rule written down.
