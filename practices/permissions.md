@@ -35,6 +35,14 @@ roles-as-data made the late answer a seed script instead of a redesign.
   same transaction, so a removed right stops working now.
 - **Bulk actions check every row**, apply what is allowed, and report both
   counts.
+- **Setting a password is a grant of everything that person holds**: whoever
+  sets it can sign in with it. Refuse it unless the actor holds every verb
+  and every branch the person does. The same goes for the name they sign in
+  with. (A school's admin, 22 Dec 2026: a helper with "set password" alone
+  could become an accountant.)
+- **A floor ("never zero owners") is counted inside the write, under a
+  lock.** Two owners disabled at the same moment each saw the other. (Same
+  review.)
 - **One system role** holds everything. It cannot be edited or deleted, and the
   system refuses to leave it with zero enabled users. That is the bootstrap and
   the self-lockout fix.

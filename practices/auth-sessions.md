@@ -17,6 +17,9 @@ framework. Each rule below cost a real project time when it was missing.
 - **The token carries identity, not permissions.** Permissions are resolved per
   request (`permissions.md`). A permission-version claim stamped on the user
   row lets one bump kill every access token that user holds.
+- **The access token names its session**, and each request checks that the
+  session is live. Without it, "signed out everywhere" leaves every copied
+  token working for its last 15 minutes. [1]
 - **Rotation with reuse detection was tried and withdrawn.** Its alarm, "the
   same token arrived twice", is exactly what two open tabs produce, so it
   signed people out for ordinary use. "One column" became a hundred lines and
@@ -43,6 +46,13 @@ framework. Each rule below cost a real project time when it was missing.
   delay on failures and lock an identifier briefly (about 15 minutes).
   **Never lock durably**: a permanent lock is a denial of service anyone can
   trigger against a known name.
+- **Count the attempt before checking the password**, and give it back on
+  success. Counted after, guesses sent at the same moment all find the
+  counter at zero. Test the limit with 30 guesses at once, not in turn. [1]
+- **Open the session only if the password checked is still the stored one**,
+  under the row's lock, or a sign-in under way outlives the change. [1]
+- Log what was typed as the name only if it has a name's form: people type
+  their password in the wrong box, and an audit log is kept for good. [1]
 - One answer for "no such user", "wrong password" and "disabled", with as
   close to the same timing as possible.
 - Audit every attempt, success or failure, with IP and user agent.
@@ -63,3 +73,9 @@ framework. Each rule below cost a real project time when it was missing.
 ## Bootstrap
 A seed command creates the first administrator from the environment. There
 must be a way in that is not a SQL console, or the SQL console becomes the way.
+
+## Where these rules came from
+1. A school's new admin, 22 Dec 2026, before it was hosted: its sign-in had
+   passed every test. A review by hand, each attack written as a test first,
+   found 18 of 30 simultaneous guesses checked where 5 were allowed, tokens
+   that outlived a password change, and text typed in the wrong box logged.
