@@ -26,8 +26,7 @@ Decide per task, from the task text, before spawning. See
 | Mechanical edit, config, rename, one new test against an existing harness | New scaffolding, first-of-its-kind test, design left open |
 | Following a recipe in plan.md | Audits, drift checks, anything reviewing other work |
 
-When unsure, Opus. A wrong Sonnet answer that gets committed costs more than
-the model saved.
+When unsure, Opus: a wrong answer committed costs more than the model saved.
 
 ## What the parent hands the child
 A self-contained prompt, the skill's child template filled in: the task
@@ -51,11 +50,13 @@ Three things go in as they stand, never paraphrased or added to:
 
 ## When the parent stops
 Only for a decision, never for routine progress:
-- a child reports a question the spec does not answer
-- a child's verify is red and the fix is not inside that task
-- an outward-facing action the user has not already approved (push, PR,
-  anything visible to others)
-- a child crosses the budget by a wide margin — the task was mis-sized
+- a question the spec does not answer
+- a red verify whose fix is outside the task
+- an outward-facing action not yet approved (push, PR, anything visible)
+- a child far over its budget: the task was mis-sized
+
+Before asking, the parent checks what the question rests on, on the screen
+or in what feeds it. [10]
 
 Everything else — green verify, a finding already covered by the plan, a
 small spec note — the parent records and moves on.
@@ -208,3 +209,6 @@ what they must share is taken in turn behind a lock the row names.
    `OK`.
 9. FruitFitz 036/T1: the prompt went out with a placeholder where the shared
    rules belonged; they followed by message, once the child had started.
+10. FruitFitz 038/T7: the audit read one screen's code and said a row showed
+   "Unknown". The owner approved new words for it, and the next child found
+   that no such row ever reaches the screen.
