@@ -56,19 +56,18 @@ repeated only when an acceptance criterion names repeated runs, or the
 owner agrees: each one is minutes of someone waiting. A test that passes
 only sometimes is an issue to file, not a reason to rerun until green.
 
-A branch cut from an older point, such as a release branch cut from
-`production`, lacks the test fixes `main` gained since. When its run is
+A release branch cut from an older point lacks the test fixes `main`
+gained since. When its run is
 red on such a test alone, one whose issue is fixed on `main`, the red is
 that old flake, not the change's: one rerun at the owner's word, and no
 new issue. The release's record names it. [4]
 
 When two pull requests in one repo both change `.github/workflows/`,
-the one merged second makes a workflow file neither branch holds. A
-`gh` login without GitHub's `workflow` permission is refused that merge
-("refusing to allow an OAuth App to create or update workflow"), even
-though its pushes went through. Merge the default branch into the
+a `gh` login without GitHub's `workflow` permission is refused the
+second merge ("refusing to allow an OAuth App to create or update
+workflow"). Merge the default branch into the
 second branch first and push that (git, not the API). Its run then
-tests the two changes together, and the merge writes nothing new. [5]
+tests both together, and the merge writes nothing new. [5]
 
 ## A test waits on the event, not the clock
 When writing a test that waits for something (a page loaded, a dialog
@@ -89,12 +88,15 @@ the lock's holder. [7]
 A test that swaps the clock stops a poll with the timers it was started
 with, or never ends. [14]
 
+Nor may chance decide. Look for "these letters are nowhere in the file" in
+the parts that hold text: compressed bytes spell any three letters sometimes. For "still used within 15 seconds", move the kept answer's own time.
+[15]
+
 ## Tests run in one time zone everywhere
 When setting up a repo's test scripts, pin the time zone they run in (`TZ`),
 the same on every workstation and in CI. A page that shows a time in the
 viewer's zone gives a different date at 04:00 in Kolkata than at 22:30 UTC, so
-a test that reads it passes where it was written and fails only in CI, after
-the whole feature has been built against it. [8]
+a test that reads it fails only in CI. [8]
 
 ## Scripts are tested on the server's tools
 When a test image or container runs scripts that will run on a server, give
@@ -186,14 +188,13 @@ standing breach.
     passed (034/T11's review, 26 Nov).
 11. A 60 s freeze right after a web deploy looked like the nginx reload's
     fault (the health app's I562).
-12. The health app, 7 Dec 2026: web's `npm install` had printed "108
-    vulnerabilities" in October, filed at S3 unread (I345). About sixty
-    features and a dozen production releases later, the first reading,
-    made for a regulator's file, found four critical findings in the
-    backend's embedded Tomcat and twelve high in web's HTTP client, all of
-    them already on production.
+12. The health app, 7 Dec 2026: `npm install` had printed "108
+    vulnerabilities" in October, filed at S3 unread (I345). A dozen releases
+    later the first reading found four critical and twelve high, all on
+    production.
 13. FruitFitz 035 `RISK_repeat_check_in_time`: 50 ms against about 40 ms on
     the workstation, best of five; the pull request's runner took 107 ms
-    (#60, 19 Dec 2026). Set to 250 ms, under a draft's one-second budget.
+    (#60, 19 Dec 2026). Set to 250 ms.
 14. FruitFitz 037/T9 (Dec 2026): a poll cleared under mocked timers kept its
     real interval, and the test run hung.
+15. A school's back office (23 Dec 2026): both, on one slow run, stopped a release.
