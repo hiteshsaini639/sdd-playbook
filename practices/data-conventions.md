@@ -57,6 +57,15 @@ Choices every table makes the same way, so nobody chooses them per table.
   connection. (23 Dec 2026: in a shop's back office, saving a person's new
   name at the moment an owner disabled them switched them back on. A review
   found it.)
+- **A condition other queries reuse answers yes or no, never null.** When a
+  column's null has a meaning ("held by the owner", "no end date"), comparing
+  it with a value gives null, and so does `not` of that. The list built on the
+  negation then leaves those rows out, with no error. Write the null case into
+  the condition itself (`x is not null and x = $1`), and test each list that
+  negates it with a row whose column is null. (23 Dec 2026: in a shop's back
+  office, a note passed up to the owner, stored as no holder, vanished from the
+  "past" list of whoever passed it on. The tests had passed notes only to
+  people. A review found it.)
 - **Destructive tooling refuses any database not marked disposable.** Test
   suites refuse to run unless the database name says "test". No override flag:
   a flag is what someone passes at 2 a.m.
