@@ -93,6 +93,11 @@ at the end, with a count of the tables before and after.
   *may* break, such as a code at its hyphen, not only what did. A school's
   back office (2026-12-23): green at home, red on CI on a session
   (`2026-27`) broken at its hyphen.
+- Look at the widths between too. A phone (360) and a laptop (1280) are the
+  ends; a row breaks just above the width where its phone layout stops.
+  Look once on each side of every breakpoint the feature's CSS has. The
+  same school (2026-12-23): a third box a row passed at 360 and 1280, and
+  at 800 its total ran out of the card.
 - A value the script typed and the screen shows wrong: type it a second
   way before blaming either. A key event carries a key's code, not its
   character's: `.` sent as 46 is Delete, and 380.50 became 38,050. The

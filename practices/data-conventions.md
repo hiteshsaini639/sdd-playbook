@@ -54,6 +54,12 @@ Choices every table makes the same way, so nobody chooses them per table.
   has connections. (22 Dec 2026: a shop's back office logged "over today's
   limit" that way; 14 presses at once hung the api. The fault had been copied
   through four features before a review tried it.)
+  **Make it a check, not a memory:** mark the time a transaction holds its
+  connection (Node: `AsyncLocalStorage` around the callback) and have the
+  pool's own `query` throw inside it, under tests; the live server logs it
+  and goes on. Every test then looks for the fault. (23 Dec 2026: a day
+  after this rule was written, a helper that reads was called without the
+  transaction's client. The suite passed; the review's 14 at once hung.)
 - **A check made on a read taken before the transaction is no check.** When a
   save decides from the row it changes (who may change it, what it was), lock
   the row inside the transaction, read it again, and decide and write from
