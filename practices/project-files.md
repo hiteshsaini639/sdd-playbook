@@ -60,6 +60,13 @@ One project at a time, and never one that a running session is using.
 6. What cannot move yet goes in the README under "Still in other places",
    with the reason.
 
+**Measure what fills a work folder before removing it.** Often it is a
+build cache, which can go at once while an unmerged branch keeps its
+folder: Angular's `.angular/cache`, Next.js's `.next/cache`, Gradle's
+`build/`. Check that git ignores it and that no build is running. Look
+also for a `node_modules` that is a link: the folder it points at stays
+as long as another borrows from it. [2]
+
 A worktree is not moved or deleted as a plain folder: use
 `git worktree move` and `git worktree remove`, after `git status` in it is
 clean and its branch is merged. One holding a submodule is never moved
@@ -71,3 +78,6 @@ clean and its branch is merged. One holding a submodule is never moved
    looked like an unencrypted copy of a health app's live database, eleven
    months old. The owner asked for a fix after a session had just made
    one more loose folder in the home folder.
+2. 2026-12-23: ten web work folders of one Angular project held 40 GB, 38 of
+   it `.angular/cache`, 17 in one folder. Three of the ten borrowed their
+   libraries from a fourth.
