@@ -9,7 +9,8 @@ local database, global settings.
 ## Rules for the side session
 - **Its own checkout.** A `git worktree` for any repo the other session
   has checked out, product repos and the spec repo alike. Never switch
-  the branch of a shared checkout. A new worktree has none of the
+  the branch of a shared checkout. Where it goes: `project-files.md`.
+  A new worktree has none of the
   checkout's untracked setup: before its first commit or check, read the
   project's checks file for what to link or copy in (`node_modules`, a
   hooks helper such as husky 8's `.husky/_/`, a local env file). (the records app,

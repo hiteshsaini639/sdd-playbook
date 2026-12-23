@@ -86,6 +86,7 @@ grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 - `practices/local-run-check.md` — the by-hand check on a local run: when, standing local accounts, what gets recorded
 - `practices/session-handoff.md` — a prompt file for the next session, taken once and deleted
 - `practices/side-sessions.md` — a second session on the same machine, without breaking the first
+- `practices/project-files.md` — one files folder beside each project, one index for the machine; nothing loose in the home folder
 - `practices/unattended-job-alerts.md` — a scheduled job proves its output; alerts for failed, never ran, machine down
 - `practices/production-deploys.md` — keep the running version by a tag, wait for healthy, go back by itself; the rollback run locally before it is needed
 - `practices/learning-loop.md` — the same mistake never twice: each lesson written at once where it is read when it matters, a repeat made a check; at a release, the findings

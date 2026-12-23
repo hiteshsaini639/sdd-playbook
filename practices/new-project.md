@@ -12,6 +12,8 @@ git submodule add <playbook remote> playbook
 ```
 `.gitignore`: each product repo folder, and `prompts/*` with
 `!prompts/README.md`. Clone the product repos inside it, as their folders.
+Beside it, `<product>-files/` with its README, and a row in the machine's
+index (`project-files.md`).
 
 ## 2. The files the skills expect
 | Path | From |

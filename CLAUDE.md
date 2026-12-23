@@ -27,6 +27,7 @@ Read the one practice you need. Do not read all of them.
 | Checking a change by hand on a local run | `practices/local-run-check.md` |
 | Handing work to the next session | `practices/session-handoff.md` |
 | Working beside another session | `practices/side-sessions.md` |
+| Saving a file outside a repo, making a worktree, or tidying a machine full of projects | `practices/project-files.md` |
 | Scheduling a job nobody watches; mailing errors read from a log | `practices/unattended-job-alerts.md` |
 | Writing or changing a deploy script, or its rollback | `practices/production-deploys.md` |
 | Learned something, or a mistake came back; releasing to production | `practices/learning-loop.md` |
