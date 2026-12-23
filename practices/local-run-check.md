@@ -93,6 +93,10 @@ at the end, with a count of the tables before and after.
   *may* break, such as a code at its hyphen, not only what did. A school's
   back office (2026-12-23): green at home, red on CI on a session
   (`2026-27`) broken at its hyphen.
+- A value the script typed and the screen shows wrong: type it a second
+  way before blaming either. A key event carries a key's code, not its
+  character's: `.` sent as 46 is Delete, and 380.50 became 38,050. The
+  same school (2026-12-23).
 - No secret in any output or record: key names, never values.
 
 ## What gets recorded
