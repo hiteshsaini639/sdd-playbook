@@ -31,13 +31,12 @@ lock any shared thing is taken behind.
   `NODE_OPTIONS="--require cap-cpus.js" git commit …`, where `cap-cpus.js`
   is `const os=require('os'),c=os.cpus;os.cpus=()=>c().slice(0,5);`. [1]
 - **Every heavy run goes under a memory ceiling:** `playbook/machine/capped
-  <command>` (`--cpus 5` for a commit whose hook runs tests). It runs the
-  command in a systemd user scope with `MemoryMax` (what is free less
+  <command>` (`--cpus 5` for a commit whose hook runs tests): a systemd
+  user scope with `MemoryMax` (what is free less
   3 GB, at most 12 GB) and no swap, and waits while less than 4 GB would
   be left. Past the ceiling the kernel stops that command alone. Without
-  one, the kernel's OOM killer picks Chrome's tabs first (they have the
-  highest `oom_score_adj`), swap fills, and the machine stops answering.
-  The hook `guard-heavy.py` refuses a heavy run without it on a machine
+  one, it kills Chrome's tabs first, swap fills, and the machine stops
+  answering. The hook `guard-heavy.py` refuses a heavy run without it on a machine
   that turned the ceiling on (`machine/install.sh` writes
   `~/.config/sdd-playbook/memory-ceiling`), and only there
   (`machine-checks.md` → The hooks).
@@ -45,19 +44,21 @@ lock any shared thing is taken behind.
   --maxWorkers=4`, when `test` is `jest --maxWorkers='20%'`, hands Jest
   the flag twice, and Jest reads the pair as 20 workers.
   `npx jest --showConfig | grep maxWorkers` shows what it took. Call
-  the tool itself with your flags, or run the script as it is. [2]
+  the tool itself, or run the script as it is. [2]
+- **Tests run at once share one database server.** Files at once × each
+  one's pool stays under its `max_connections` (stock Postgres: 100), or
+  unrelated tests time out. Read its log before blaming load. [6]
 - **On a network with no IPv4 route** (some ISPs give IPv6 only), hosts
   with IPv4 only (github.com among them) time out. Reach one through the
   ISP's NAT64:
   `curl --resolve <host>:443:[64:ff9b::<its IPv4 in hex>] https://<host>/…`.
-  A tool that cannot (Node's `fetch`) fails there: fill its cache by hand
-  and check each file's sha256. [3]
+  For a tool that cannot (Node's `fetch`), fill its cache by hand and check
+  each sha256. [3]
 - **Bitbucket's SSH host is `ssh.bitbucket.org`** (Bitbucket moved it off
   `bitbucket.org`, which refuses SSH now). An alias in `~/.ssh/config`
   points there, and a session can fetch and push with
-  `GIT_SSH_COMMAND="ssh -o BatchMode=yes"`. When git answers "Could not
-  read from remote repository", read the whole error first, before naming
-  a cause. [4]
+  `GIT_SSH_COMMAND="ssh -o BatchMode=yes"`. Read git's whole error before
+  naming a cause. [4]
 
 ## The laptop keeps working shut, on charger
 A long run (a feature loop, a full test suite, a big copy) must not stop
@@ -172,3 +173,6 @@ person starts and a person checks afterwards.
    passed that on.
 5. 2026-11-28: an Android phone's udev rule failed from `!`, then went in
    through `pkexec`.
+6. 2026-12-23: a school's back office, 26 test files at once with pools of
+   10. Five unrelated tests failed, then two; nine at a time took the same
+   48 seconds and passed.
