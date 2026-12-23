@@ -48,6 +48,14 @@ Publish the test's images under another name than the one the script pulls, so
 that only the pull moves the tag, as on the server. Use the image store the
 server uses (`docker info`): they differ in what they keep. [1]
 
+## A check straight after a switch
+After `nginx -s reload` the old workers and the new ones both take requests
+for a moment, so one right answer does not mean the switch is over: the next
+may come from an old worker. A test or a script that switches waits until none
+of the workers from before is a `worker process` (an ending one is titled
+`worker process is shutting down`), and then checks once. The same holds for
+any server that hands over while it runs. [6]
+
 ## Where these rules came from
 1. A school's app, 22 Dec 2026: the first script noted the running image's id
    before `docker pull`. Its test said "No such image" when it went back, on
@@ -62,3 +70,7 @@ server uses (`docker info`): they differ in what they keep. [1]
    the last is documents only.
 5. The same app, 22 Dec 2026: the command that makes the first login wrote its
    rows and never returned to the shell. Its piped test was green.
+6. The same app, 23 Dec 2026: a test asked until one answer was right and then
+   once more, and failed a pull request that had changed nothing near it. Run
+   50 times on a throwaway nginx, that wait let an old answer through 8 times;
+   waiting for the old workers, none.
