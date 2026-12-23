@@ -29,5 +29,14 @@ The whole product runs on a laptop with one command, the same way every time.
   harness refuses to run against anything else (`data-conventions.md`).
   Where checkouts share it, the test command locks it for the run
   (`side-sessions.md` → "Shared resources guard themselves").
+- **A test that starts a dev server gives it a folder of its own and no cache
+  on disk.** The server goes on reading its cache after `close()`, so
+  deleting the folder at the end can stop the whole process: every test in the
+  file passes and the file fails. For Next with Turbopack:
+  `experimental: { turbopackFileSystemCacheForDev: false }`, set only when the
+  test's folder is. A file reported as failed with no failed test in it means
+  its process ended badly: read its last lines, not the tests'. (A school's
+  site, 23 Dec 2026: "Failed to restore Data for TaskId" on CI after 23 green
+  tests; it never came up on the laptop until the cache was on disk.)
 - The health check, the seed and the test setup are the first three things a
   new machine runs. If they don't get it working, the README is wrong.
