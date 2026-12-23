@@ -88,7 +88,7 @@ grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 - `practices/side-sessions.md` — a second session on the same machine, without breaking the first
 - `practices/project-files.md` — one files folder beside each project, one index for the machine; nothing loose in the home folder
 - `practices/unattended-job-alerts.md` — a scheduled job proves its output; alerts for failed, never ran, machine down
-- `practices/production-deploys.md` — keep the running version by a tag, wait for healthy, go back by itself; the rollback run locally before it is needed
+- `practices/production-deploys.md` — keep the running version by a tag, wait for healthy, go back by itself; the rollback run locally before it is needed; the hosting plan read before a release day
 - `practices/learning-loop.md` — the same mistake never twice: each lesson written at once where it is read when it matters, a repeat made a check; at a release, the findings
 - `practices/new-project.md` — the checklist that sets a new project up for all of this
 - `practices/rebuild-from-legacy.md` — the old system as evidence: tag, inventory, count, cite

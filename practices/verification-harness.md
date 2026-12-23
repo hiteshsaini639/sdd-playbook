@@ -113,12 +113,12 @@ off either, so a test that leaves every box before saving never sees what a
 person sees. [10]
 
 ## A check on a deployed environment gets no answer
-When a smoke or a check after a deploy times out with no answer at all,
-not an error status, read the host's kernel log for that minute before
-blaming the check or the release. A virtual machine its host stops
-running freezes everything on it, and its kernel says so afterwards (an
-RCU stall, "rcu_sched kthread starved"). Then the check was right, the
-release is not at fault, and the host is the issue. [11]
+When a check after a deploy times out with no answer at all, not an error
+status, look at the host before blaming the check or the release.
+- Still silent, SSH too: open the hosting account. Its status page never
+  shows one unpaid plan; the server's own page does. [15]
+- Answering again: read the kernel log for that minute. A virtual machine
+  its host froze says so (an RCU stall, "rcu_sched kthread starved"). [11]
 
 ## Known vulnerabilities in what ships
 Tests prove the code does what it should; they say nothing of the
@@ -197,3 +197,7 @@ standing breach.
     (#60, 19 Dec 2026). Set to 250 ms, under a draft's one-second budget.
 14. FruitFitz 037/T9 (Dec 2026): a poll cleared under mocked timers kept its
     real interval, and the test run hung.
+15. The health app, 23 Dec 2026: the server went silent a minute after a
+   release's web deploy. The session recorded a freeze, as in 11; the
+   hosting plan had expired that day and the provider had switched the
+   server off, for over seven hours.

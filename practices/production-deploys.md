@@ -48,6 +48,15 @@ Publish the test's images under another name than the one the script pulls, so
 that only the pull moves the tag, as on the server. Use the image store the
 server uses (`docker info`): they differ in what they keep. [1]
 
+## Before a release day, the hosting plan
+Read when the server's plan and the domain expire, and whether each renews
+by itself. The date goes in the release's checklist and in the calendar of
+the person who pays, a month ahead. Nothing on a switched-off server can
+send the alarm: a check from outside it does
+(`unattended-job-alerts.md` → A check-in, watched from elsewhere). A plan
+expired on one release day, and production was down for over seven hours
+(the health app, 23 Dec 2026; `verification-harness.md`, story 15).
+
 ## Where these rules came from
 1. A school's app, 22 Dec 2026: the first script noted the running image's id
    before `docker pull`. Its test said "No such image" when it went back, on
