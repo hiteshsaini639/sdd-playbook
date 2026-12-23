@@ -27,6 +27,13 @@ Choices every table makes the same way, so nobody chooses them per table.
   date (a shop's trading day) is its own column with its rule written down.
 - **Money:** integer minor units or exact decimal, never float. Name the
   currency once (per tenant, if multi-tenant).
+- **A number given out keeps its code out of other hands.** Where a number
+  people hold (a receipt, an invoice) begins with a code somebody can edit,
+  changing that code is fine, but no other record may then take the old one:
+  its count starts at 1 and repeats numbers already on paper, or every save
+  fails on the unique index. Check the numbers given out, not only the live
+  codes. (23 Dec 2026: a school's back office, found in review: a branch's
+  code was unique among branches, and free again the moment it was changed.)
 - **Naming:** `snake_case`, tables plural, join tables both nouns, booleans read
   as assertions (`is_active`).
 - **Fixed-choice values are codes** (`localization.md`).

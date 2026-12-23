@@ -87,6 +87,12 @@ at the end, with a count of the tables before and after.
   callback route queues work. The records app's 002 (2026-12-05): an empty POST to a
   callback, sent only to see a 2xx, ran the link-token handler.
 - Put back what the flow changed, or say what was left changed.
+- Look at screens in more than this machine's fonts: CI's and a phone's
+  are often wider. Run the layout check a second time under wide ones
+  (`FONTCONFIG_FILE` pointed at a config of its own), and have it test what
+  *may* break, such as a code at its hyphen, not only what did. A school's
+  back office (2026-12-23): green at home, red on CI on a session
+  (`2026-27`) broken at its hyphen.
 - No secret in any output or record: key names, never values.
 
 ## What gets recorded

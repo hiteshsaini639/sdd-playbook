@@ -39,6 +39,12 @@ reads them before its first long or background run.
   pass each line on as it reads it. `grep` needs `--line-buffered`;
   `mawk` (Ubuntu's `awk`) reads its input in blocks, and `fflush()` does
   not change that: use `mawk -W interactive`, or drop awk from the pipe.
+- **A wait ends with the result of what it waited for.** Something that
+  watches a CI run or a test says "completed" when the watching ends,
+  whatever became of the run. Use the form that passes the result on
+  (`gh run watch <id> --exit-status`; a script keeps the tests' exit code
+  and ends with it, never with that of the `tail` after it), and read each
+  job's conclusion before saying it is green.
 - **Before you hand back, stop every background shell and run you
   started, and say which.**
 
@@ -65,5 +71,7 @@ reads them before its first long or background run.
   ended in `awk '…{print; fflush()}'`, and `mawk` held every line from
   08:28: a send the owner was asking about went unreported for 18
   minutes. Run over the file's lines, that pipe would have passed.
+- The wait's result: a school's back office (23 Dec 2026), a watch on a
+  pull request's run ended with code 0 while its test job had failed.
 - Stop what you started: one child's three wait loops ran for 85 minutes
   unnoticed (`feature-loop.md` → After each child).
