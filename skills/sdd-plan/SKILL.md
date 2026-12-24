@@ -51,6 +51,11 @@ tell me which.
    ADRs for a section, cite each rule the plan relies on by rule id
    (`ADR-0009.3`), and record any rule it does not follow as a row in Key
    decisions, with the reason.
+   A plan that says where each row of a list comes from is tried with one
+   real row of each kind before you show it. Reading the code that writes
+   them is not enough. (a shop's back office, 24 Dec 2026: the plan had a
+   filter find each part's events by their type; one part's events had
+   never carried a type, and only the build found it.)
 5. Fill the per-surface table. If one surface has no work, say so explicitly
    rather than leaving the row blank — a silently empty row reads as an
    oversight.

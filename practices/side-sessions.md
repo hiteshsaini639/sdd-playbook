@@ -77,6 +77,11 @@ agent must remember does not stop this. The test command itself does.
 - **One lock per run.** The root command takes it and passes it down (an
   environment variable), so the packages it runs in turn do not wait on
   their own parent. A package run alone takes it itself.
+- **A file run by hand is a run too.** A single test file started past the
+  test command takes no lock, so two at once on one database fail each
+  other, in one session as in two. Run one file per database at a time, or
+  have the tests' shared set-up take the lock. (24 Dec 2026: two of one
+  package's files, started together by hand, failed on sound code.)
 - **Every test file has a time limit.** A run that still meets trouble
   fails in minutes, naming the file, instead of hanging.
 - A test database per checkout removes the wait altogether, at the cost
