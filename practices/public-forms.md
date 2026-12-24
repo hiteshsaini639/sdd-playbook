@@ -52,3 +52,25 @@ Use checks that a person never sees and never has to solve:
   deploy.
 - When a person's account is deleted, the messages they sent are deleted
   with it.
+
+## The privacy page: checked against the live data, not only the code
+Before writing a privacy policy or terms, and again before a release that
+changes what they describe:
+- Read each sentence as a promise, and look for the record that would
+  break it. The code says what happens to a new record. Only the live data
+  says whether the old ones kept the rule. Counts are enough.
+- Name every company that still holds the data, the ones a replaced
+  system used among them. A photo store or a mailing list outlives the app
+  that filled it.
+- Read how long the server, its logs and its backups keep things from
+  their own settings, not from memory.
+- Where the past doesn't keep the rule, give the date the rule starts from
+  and say how to ask about what is older.
+- Meta asks for a privacy policy, terms of service and a place that says
+  how to have data deleted before an app may go live. Plan the three
+  addresses together, and never rename them after.
+
+(A school's website, 24 Dec 2026. A draft said results are shown only with
+the parent's yes, as the code asks. All 43 on the live site had come from the
+old one with no yes on record, and 55 children's photos were still at
+the old app's photo company. The terms had been planned as not needed.)

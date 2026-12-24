@@ -77,7 +77,7 @@ grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 - `practices/localization.md` — storing meaning, not words
 - `practices/new-user-help.md` — a tour of each main screen, a first page that grows with use, what was seen kept on the server
 - `practices/forced-update.md` — the version gate in version 1, a minimum and a latest, fail open, the release order
-- `practices/public-forms.md` — store first then mail, traps instead of a captcha, an inbox in the admin
+- `practices/public-forms.md` — store first then mail, traps instead of a captcha, an inbox in the admin, and a privacy page checked against the live data
 - `practices/transactional-mail.md` — local logs instead of sending, SMTP not a provider's API, one design readable everywhere
 - `practices/replacing-paper.md` — keep the paper's shape, fix what it hides, sign-off locks a frozen month
 - `practices/single-source-of-truth.md` — one home per fact; refer by ID, never restate
