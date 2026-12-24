@@ -72,10 +72,9 @@ tests both together, and the merge writes nothing new. [5]
 ## A test waits on the event, not the clock
 When writing a test that waits for something (a page loaded, a dialog
 closed, a request answered), wait on that thing itself, with the runner's
-own limit as the only clock. Never a short fixed wait, nor the test
-library's default one, chosen because it passed on an idle machine: a
-loaded machine or CI runner misses it, and the next test fails on what
-the first left behind. A fourth failure of this kind makes it a check
+own limit as the only clock. Never a short fixed wait, nor the library's
+default, that passed on an idle machine: a loaded one misses it, and the
+next test fails on what was left behind. A fourth failure of this kind makes it a check
 (`machine-checks.md`). [6] A test of how long something takes sets its
 limit from the user's budget, not the workstation's time: CI's runner is
 slower. [13]
@@ -88,9 +87,12 @@ the lock's holder. [7]
 A test that swaps the clock stops a poll with the timers it was started
 with, or never ends. [14]
 
-Nor may chance decide. Look for "these letters are nowhere in the file" in
-the parts that hold text: compressed bytes spell any three letters sometimes. For "still used within 15 seconds", move the kept answer's own time.
-[15]
+Nor may chance decide. Look for forbidden letters only in a file's text:
+compressed bytes spell any three sometimes. For "still used within 15
+seconds", move the answer's own time. [15]
+
+Nor the calendar: a test's written "tomorrow" arrives. Run the suite
+with `Date` months ahead. [16]
 
 ## Tests run in one time zone everywhere
 When setting up a repo's test scripts, pin the time zone they run in (`TZ`),
@@ -198,3 +200,4 @@ standing breach.
 14. FruitFitz 037/T9 (Dec 2026): a poll cleared under mocked timers kept its
     real interval, and the test run hung.
 15. A school's back office (23 Dec 2026): both, on one slow run, stopped a release.
+16. The same, 24 Dec 2026.
