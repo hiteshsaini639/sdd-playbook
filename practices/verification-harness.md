@@ -56,18 +56,17 @@ repeated only when an acceptance criterion names repeated runs, or the
 owner agrees: each one is minutes of someone waiting. A test that passes
 only sometimes is an issue to file, not a reason to rerun until green.
 
-A release branch cut from an older point lacks the test fixes `main`
-gained since. When its run is
+A release branch cut from an older point lacks `main`'s later test
+fixes. When its run is
 red on such a test alone, one whose issue is fixed on `main`, the red is
-that old flake, not the change's: one rerun at the owner's word, and no
-new issue. The release's record names it. [4]
+that old flake: one rerun at the owner's word, no new issue. [4]
 
 When two pull requests in one repo both change `.github/workflows/`,
 a `gh` login without GitHub's `workflow` permission is refused the
 second merge ("refusing to allow an OAuth App to create or update
 workflow"). Merge the default branch into the
 second branch first and push that (git, not the API). Its run then
-tests both together, and the merge writes nothing new. [5]
+tests both together. [5]
 
 ## A test waits on the event, not the clock
 When writing a test that waits for something (a page loaded, a dialog
@@ -89,7 +88,9 @@ with, or never ends. [14]
 
 Nor may chance decide. Look for forbidden letters only in a file's text:
 compressed bytes spell any three sometimes. For "still used within 15
-seconds", move the answer's own time. [15]
+seconds", move the answer's own time. A test that
+spoils a value checks it changed: one letter in 64 was already `A`.
+[15] [17]
 
 Nor the calendar: a test's written "tomorrow" arrives. Run the suite
 with `Date` months ahead. [16]
@@ -201,3 +202,4 @@ standing breach.
     real interval, and the test run hung.
 15. A school's back office (23 Dec 2026): both, on one slow run, stopped a release.
 16. The same, 24 Dec 2026.
+17. The same, 24 Dec 2026.
