@@ -3,16 +3,22 @@
 # restored and has every table and row. install.sh puts it at /usr/local/sbin/server-backup,
 # and server-backup.timer runs it each night.
 #
-#   server-backup                             every database, then the old copies removed
-#   server-backup before-release <database>   one, now; ends 0 only when its copy is kept
+#   server-backup                             every database: a copy here and, encrypted, one
+#                                             outside; then the old ones here go and the
+#                                             watcher is told. A failure is told by the
+#                                             service's OnFailure=, so that a crash is too
+#   server-backup before-release <database>   one, now, kept here alone; ends 0 only when it is
 set -euo pipefail
 shopt -s nullglob
 umask 077
 export LC_ALL=C
 cd /
+# So that what a copy left at work in Postgres can be told from the project's own.
+export PGAPPNAME=server-backup
 
 copies=/root/server-backups
 days=14
+limit=${SERVER_BACKUP_LIMIT:-600}  # seconds for one copy, from its dump to its check
 # The database a copy is restored into, the role that owns it, and the system user who signs
 # in as that role. A copy holds its project's own code, and restoring runs it: so all of the
 # check is done by this role, which has no power, and never by the superuser.
@@ -25,8 +31,13 @@ drop_check() {  # only if it is ours: a project's database may have that name
   local ours
   ours=$(sql <<< "select 1 from pg_database where datname = :'check' and datdba = :'check'::regrole")
   [ -n "$ours" ] || return 0
-  # A template cannot be dropped, and a copy's code can make it one.
-  sql <<< 'alter database :"check" is_template false; drop database :"check" with (force);'
+  # A copy's code can still be at work in it, holding what these need. A template cannot be
+  # dropped, and that code can make it one.
+  sql > /dev/null <<'SQL'
+select pg_terminate_backend(pid, 5000) from pg_stat_activity where usename = :'check';
+alter database :"check" is_template false;
+drop database :"check" with (force);
+SQL
 }
 make_check() {
   drop_check  # left by a run that was cut off
@@ -79,8 +90,34 @@ compare() {  # <database> <its counts> <its copy's>
           exit bad }' <(printf '%s\n' "$2") <(printf '%s\n' "$3")
 }
 
+make() {  # <database> <file>: its dump, which counts only if this ends 0
+  local db=$1 live copied said at
+  as postgres pg_dump -Fc -d "$db" > "$2"
+  live=$(counts postgres "$db")
+  make_check
+  # What it says can hold a row, so only the object it stopped at is told.
+  if ! said=$(as "$check" pg_restore --exit-on-error --no-owner --no-privileges -d "$check" < "$2" 2>&1); then
+    at=$(sed -nE 's/^pg_restore: from TOC entry [0-9]+; [0-9]+ [0-9]+ //p; s/^pg_restore: error: COPY failed for table ("[^"]+").*/the rows of \1/p' <<< "$said" | head -n 1 | tr -cd '[:print:]')
+    echo "$db: the copy does not restore${at:+, stopped at: $at}"
+    exit 1
+  fi
+  copied=$(counts "$check" "$check")
+  compare "$db" "$live" "$copied"
+  sync "$2"
+}
+
+# However a copy ends, nothing it started goes on: not here, and not in Postgres, where a
+# session whose client is gone can still wait for a table that someone holds.
+end_copy() {  # <database>
+  [ -z "$group" ] || kill -KILL -- "-$group" 2>/dev/null || true
+  rm -f "$part"
+  sql -v db="$1" <<< "select pg_terminate_backend(pid, 5000) from pg_stat_activity
+    where application_name = 'server-backup' and datname = :'db'" > /dev/null || true
+  drop_check
+}
+
 copy() {  # <database> [what its file's name ends with]
-  local db=$1 home=$copies/$1 file live copied said at
+  local db=$1 home=$copies/$1 file ended=0
   # The name becomes a folder and a file.
   [[ $db =~ ^[A-Za-z0-9_-]+$ ]] || { echo "$db: not copied: a name may hold letters, digits, - and _ alone"; exit 1; }
 
@@ -91,22 +128,32 @@ copy() {  # <database> [what its file's name ends with]
   mkdir -p "$home"
   file=$db-$(date -u +%Y%m%dT%H%M%SZ)${2-}
   part=$home/.$file.part
-  trap 'rm -f "$part"; drop_check' EXIT
+  group=
+  trap "end_copy '$db'" EXIT
 
-  as postgres pg_dump -Fc -d "$db" > "$part"
-  live=$(counts postgres "$db")
-  make_check
-  # What it says can hold a row, so only the object it stopped at is told.
-  if ! said=$(as "$check" pg_restore --exit-on-error --no-owner --no-privileges -d "$check" < "$part" 2>&1); then
-    at=$(sed -nE 's/^pg_restore: from TOC entry [0-9]+; [0-9]+ [0-9]+ //p; s/^pg_restore: error: COPY failed for table ("[^"]+").*/the rows of \1/p' <<< "$said" | head -n 1 | tr -cd '[:print:]')
-    echo "$db: the copy does not restore${at:+, stopped at: $at}"
-    exit 1
-  fi
-  copied=$(counts "$check" "$check")
-  compare "$db" "$live" "$copied"
-  sync "$part"
+  # timeout gives what it starts a group of its own, which end_copy ends whole. In the
+  # background, since Ctrl-C does not reach that group and has to end this process at once.
+  timeout -s KILL "$limit" "$0" make "$db" "$part" &
+  group=$!
+  wait "$group" 2>/dev/null || ended=$?
+  [ $ended != 137 ] || echo "$db: given up: not done in $limit seconds"
+  [ $ended = 0 ] || exit 1
   mv "$part" "$home/$file.dump"
   echo "$db: kept: $file.dump, $(stat -c %s "$home/$file.dump") bytes"
+}
+
+# The names of a database's copies, oldest first.
+copies_of() { ls "$copies/$1" | sed -nE "/^$1-[0-9]{8}T[0-9]{6}Z(-before-release)?\.dump$/p"; }
+
+# Tonight's copy of a database, encrypted to the owner's key, which is not on this server.
+store() {  # <database>
+  local file sealed
+  . /etc/server-backup/settings
+  file=$(copies_of "$1" | grep -v before-release | tail -n 1)
+  sealed=$(mktemp -t server-backup.XXXXXX)
+  trap "rm -f '$sealed'" EXIT
+  age -r "${RECIPIENT:?is not in the settings}" < "$copies/$1/$file" > "$sealed"
+  server-backup-store "$sealed" "$1/$file.age"
 }
 
 # By the time in a copy's name: a file put back during a restore has a new date. A database's
@@ -116,7 +163,7 @@ remove_old() {
   oldest=$(date -u -d "$days days ago" +%Y%m%dT%H%M%SZ)
   for home in "$copies"/*/; do
     db=$(basename "$home")
-    names=$(ls "$home" | sed -nE "/^$db-[0-9]{8}T[0-9]{6}Z(-before-release)?\.dump$/p")
+    names=$(copies_of "$db")
     if [[ " $LEAVE_OUT " != *" $db "* ]]; then names=$(head -n -1 <<< "$names"); fi
     for name in $names; do
       if [[ ${name#"$db-"} < $oldest ]]; then rm -f "$home$name"; echo "$db: removed after $days days: $name"; fi
@@ -125,7 +172,7 @@ remove_old() {
 }
 
 night() {
-  local list db failed=
+  local list there home db made= failed=
   . /etc/server-backup/settings
   LEAVE_OUT=$(xargs <<< "${LEAVE_OUT-}")
   # After a restart this can start before Postgres does.
@@ -140,17 +187,31 @@ where datname not in ('postgres', 'template0', 'template1') and datdba <> :'chec
 order by datname
 SQL
   )
+  there=$(sql <<< "select datname from pg_database where datname ~ '^[A-Za-z0-9_-]+\$'")
+  for home in "$copies"/*/; do
+    db=$(basename "$home")
+    if [ -n "$(copies_of "$db")" ] && [[ " $LEAVE_OUT " != *" $db "* ]] && ! grep -qxF -- "$db" <<< "$there"; then
+      echo "$db: has copies here, and is itself no longer there"
+      failed="$failed $db"
+    fi
+  done
   while IFS= read -r db; do
+    [ -n "$db" ] || continue
     # A process of its own, so that whatever stops it stops this copy alone.
-    [ -z "$db" ] || "$0" one "$db" < /dev/null || failed="$failed $db"
+    if "$0" one "$db" < /dev/null; then made="$made $db"; else failed="$failed $db"; fi
   done <<< "$list"
+  # Once every copy is here: a store that is down then costs none, and holds up no release.
+  for db in $made; do "$0" store "$db" < /dev/null || failed="$failed $db"; done
   remove_old
   if [ -n "$failed" ]; then echo "FAILED:$failed"; exit 1; fi
+  server-backup-tell night || echo "every copy is made and stored, but the watcher did not get the signal"
 }
 
 case "$#${1-}" in
   0) night ;;
   2one) copy "$2" ;;
+  3make) make "$2" "$3" ;;
+  2store) store "$2" ;;
   2before-release) copy "$2" -before-release ;;
   *) echo "usage: server-backup [before-release <database>]" >&2; exit 2 ;;
 esac

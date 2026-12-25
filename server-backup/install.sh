@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 check=server_backup_check
+for tool in age curl python3; do
+  command -v $tool >/dev/null || { echo "$tool is not installed: apt-get install $tool"; exit 1; }
+done
 sql() { (cd / && runuser -u postgres -- psql -XqAt -v ON_ERROR_STOP=1 -d postgres -c "$1"); }
 
 # Before 16 a role could hand itself to another, which the code run in a check could do.
@@ -15,7 +18,7 @@ id "$check" >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sb
 sql "alter role $check login nosuperuser nocreatedb nocreaterole noreplication nobypassrls valid until '-infinity'"
 
 install -d -m 700 /etc/server-backup
-install -m 755 server-backup /usr/local/sbin/
-install -m 644 server-backup.service server-backup.timer /etc/systemd/system/
+install -m 755 server-backup server-backup-store server-backup-tell /usr/local/sbin/
+install -m 644 server-backup.service server-backup.timer server-backup-failed.service /etc/systemd/system/
 systemctl daemon-reload
 echo "installed"

@@ -1,6 +1,8 @@
 [Unit]
-Description=Copy every database on this server and prove that each copy restores
-After=postgresql.service
+Description=Copy every database on this server, prove that each copy restores, and store it outside
+After=postgresql.service network-online.target
+Wants=network-online.target
+OnFailure=server-backup-failed.service
 
 [Service]
 Type=oneshot

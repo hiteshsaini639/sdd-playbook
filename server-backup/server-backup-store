@@ -1,0 +1,83 @@
+#!/usr/bin/python3 -I
+"""server-backup-store <file> <name>: adds one file to the store outside, Backblaze B2.
+
+It ends 0 only when the store answered with the size and the checksum of what was sent. The
+key in store.json adds files to one bucket and does nothing else; it is read here, and is
+never on a command line or in what this prints."""
+import base64
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+CONF = '/etc/server-backup/store.json'
+TRIES = 5
+PAUSE = float(os.environ.get('SERVER_BACKUP_PAUSE', 10))  # seconds, times the tries so far
+
+
+class NotWhole(Exception):
+    pass
+
+
+def ask(url, authorization, headers=None, body=None):
+    request = urllib.request.Request(url, data=body, headers={'Authorization': authorization, **(headers or {})})
+    with urllib.request.urlopen(request, timeout=60) as answer:
+        return json.load(answer)
+
+
+def upload(conf, body, name):
+    """One try, from the start: after most failures the store wants a new address anyway."""
+    sha1 = hashlib.sha1(body).hexdigest()
+    basic = base64.b64encode(f"{conf['keyId']}:{conf['key']}".encode()).decode()
+    account = ask(f"{conf['api']}/b2api/v4/b2_authorize_account", f'Basic {basic}')
+    api = account['apiInfo']['storageApi']['apiUrl']
+    bucket = urllib.parse.quote(conf['bucketId'])
+    place = ask(f'{api}/b2api/v4/b2_get_upload_url?bucketId={bucket}', account['authorizationToken'])
+    stored = ask(place['uploadUrl'], place['authorizationToken'], {
+        'X-Bz-File-Name': urllib.parse.quote(name),
+        'Content-Type': 'application/octet-stream',
+        'X-Bz-Content-Sha1': sha1,
+    }, body)
+    if stored['contentLength'] != len(body) or stored['contentSha1'] != sha1:
+        raise NotWhole
+
+
+def why(error):
+    """In words that hold no key: a kind of error, or the store's own code for it."""
+    if isinstance(error, NotWhole):
+        return 'its size or checksum there is not what was sent'
+    if not isinstance(error, urllib.error.HTTPError):
+        return type(error).__name__
+    try:
+        code = json.load(error)['code']
+        return f'{error.code} {code}' if re.fullmatch('[a-z_]{1,40}', code) else str(error.code)
+    except Exception:
+        return str(error.code)
+
+
+def main():
+    path, name = sys.argv[1:]
+    database = name.split('/')[0]
+    with open(CONF) as f:
+        conf = json.load(f)
+    with open(path, 'rb') as f:
+        body = f.read()
+    for attempt in range(1, TRIES + 1):
+        try:
+            upload(conf, body, name)
+        except Exception as error:  # whatever the store did, all the tries are made
+            print(f'{database}: not stored, try {attempt} of {TRIES}: {why(error)}', flush=True)
+            if attempt < TRIES:
+                time.sleep(PAUSE * attempt)
+        else:
+            print(f'{database}: stored: {name}, {len(body)} bytes')
+            return
+    sys.exit(1)
+
+
+main()

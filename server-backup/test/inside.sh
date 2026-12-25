@@ -7,6 +7,11 @@ copies=/root/server-backups
 mkdir -m 777 /tmp/work
 mkdir /tmp/shim
 export PATH=/tmp/shim:$PATH
+export SERVER_BACKUP_PAUSE=0  # between two tries at the store
+conf=/etc/server-backup
+store=/tmp/work/store
+night=/ping/night-code
+practice=/ping/practice-code
 
 fail() { echo "$*"; return 1; }
 as() { runuser -u "$1" -- "${@:2}"; }
@@ -14,11 +19,31 @@ sql() { as postgres psql -XqAt -v ON_ERROR_STOP=1 -d "$1" -c "$2"; }
 drop() { local db; for db; do as postgres dropdb --force "$db"; done; }
 kept() { ls -1 "$copies/$1" 2>/dev/null | wc -l; }
 newest() { ls -1 "$copies/$1"/*.dump | tail -1; }
-leave_out() { printf 'LEAVE_OUT="%s"\n' "$1" > /etc/server-backup/settings; }
+stored() { ls -1 "$store/$1" 2>/dev/null | wc -l; }
+signals() { sed -nE 's/.*"path": "(\/ping\/[^"]*)".*/\1/p' /tmp/work/requests 2>/dev/null | xargs; }
+leave_out() { printf 'RECIPIENT="%s"\nLEAVE_OUT="%s"\n' "$(age-keygen -y /root/owner-key)" "$1" > $conf/settings; }
+set_up() {  # what the set-up script leaves on a server
+  leave_out ''
+  printf '{"api": "http://127.0.0.1:8090", "keyId": "server", "key": "server-secret-key", "bucketId": "b1"}\n' > $conf/store.json
+  printf 'http://127.0.0.1:8090%s\n' $night > $conf/ping-night
+  printf 'http://127.0.0.1:8090%s\n' $practice > $conf/ping-practice
+}
+# What systemd does at the hour: the service's command and, if that fails, its OnFailure= unit's.
+the_service_runs() {
+  local units=/etc/systemd/system unit ended=0
+  $(sed -n 's/^ExecStart=//p' $units/server-backup.service) || ended=1
+  [ $ended = 0 ] || for unit in $(sed -n 's/^OnFailure=//p' $units/server-backup.service); do
+    $(sed -n 's/^ExecStart=//p' "$units/$unit")
+  done
+  return $ended
+}
 # pg_dump becomes these lines, the real one being /usr/bin/pg_dump. "$3" is the database.
 dump_becomes() { printf '#!/bin/bash\n%s\n' "$1" > /tmp/shim/pg_dump; chmod 755 /tmp/shim/pg_dump; }
 fails() {  # <what is wrong> <command>...: it must fail
-  ! "${@:2}" >/tmp/work/out 2>&1 || { cat /tmp/work/out; fail "it passed: $1"; }
+  local ended=0
+  "${@:2}" >/tmp/work/out 2>&1 || ended=1
+  cat /tmp/work/out >> /tmp/said
+  [ $ended = 1 ] || { cat /tmp/work/out; fail "it passed: $1"; }
 }
 until_there() { local _; for _ in $(seq 100); do [ -e "$1" ] && return; sleep 0.05; done; fail "never came: $1"; }
 
@@ -33,18 +58,22 @@ delete from photos where id > 100;
 \c south
 delete from photos where id > 100;
 SQL
-  rm -rf /root/server-backups /tmp/shim/* /tmp/work/*; leave_out ''
+  rm -rf /root/server-backups /tmp/shim/* /tmp/work/*; set_up
   if out=$("$1" 2>&1 && nothing_left 2>&1); then echo "ok   $1"
   else echo "FAIL $1"; printf '%s\n' "$out" | tail -25 | sed 's/^/     /'; failed=1; fi
+  # For the case that reads what every run said and sent.
+  printf '%s\n' "$out" | cat - /tmp/work/night /tmp/work/release >> /tmp/said 2>/dev/null
+  cat /tmp/work/requests >> /tmp/asked 2>/dev/null
 }
 nothing_left() {
   [ "$(sql postgres "select count(*) from pg_database where datname = 'server_backup_check'")" = 0 ] || fail "the check's database was left" || return 1
-  [ -z "$(find $copies -name '.*' -type f)" ] || fail "an unproved copy was left"
+  [ -z "$(find $copies -name '.*' -type f)" ] || fail "an unproved copy was left" || return 1
+  [ -z "$(grep -rlaF age-encryption.org/v1 --exclude-dir=store /root /run /tmp /var/tmp)" ] || fail "an encrypted copy was left"
 }
 
 the_timer_is_for_half_past_two_in_india_and_catches_up() {
   local units=/etc/systemd/system when base zone run
-  systemd-analyze verify $units/server-backup.timer $units/server-backup.service || return 1
+  systemd-analyze verify $units/server-backup.timer $units/server-backup.service $units/server-backup-failed.service || return 1
   when=$(sed -n 's/^OnCalendar=//p' $units/server-backup.timer)
   for base in 2026-01-10 2026-07-10; do for zone in UTC Europe/London; do
     TZ=$zone systemd-analyze calendar --base-time="$base 12:00:00 UTC" "$when" | grep -q "$base 21:00:00 UTC" || fail "$when is not 02:30 in India" || return 1
@@ -132,22 +161,32 @@ a_release_waits_for_the_copy_at_work() {
   return $ended
 }
 release_waits() {
-  local night release
+  local night_run release
   # The night's first dump stands still until it is let go, or for 10 seconds.
   dump_becomes 'echo "$3" >> /tmp/work/dumps
 [ -e /tmp/work/go ] || { touch /tmp/work/started; for _ in $(seq 200); do [ -e /tmp/work/go ] && break; sleep 0.05; done; }
 exec /usr/bin/pg_dump "$@"'
   printf '#!/bin/bash\necho "$*" >> /tmp/work/waits\nexec /usr/bin/flock "$@"\n' > /tmp/shim/flock; chmod 755 /tmp/shim/flock
-  server-backup >/tmp/work/night 2>&1 & night=$!
+  server-backup >/tmp/work/night 2>&1 & night_run=$!
   until_there /tmp/work/started || return 1
   server-backup before-release south >/tmp/work/release 2>&1 & release=$!
   SERVER_BACKUP_WAIT=1 fails 'it did not stop waiting' server-backup before-release south || return 1
   [ "$(cat /tmp/work/dumps)" = north ] || fail "two copies at once" || return 1
   touch /tmp/work/go
   wait $release || { cat /tmp/work/release; return 1; }
-  wait $night || { cat /tmp/work/night; return 1; }
+  wait $night_run || { cat /tmp/work/night; return 1; }
   [ "$(ls $copies/south | grep -c before-release) $(kept north) $(kept south)" = '1 1 2' ] || fail "$(ls $copies/*)" || return 1
-  grep -q -- '-w 600 ' /tmp/work/waits || fail "it does not wait 10 minutes"
+  grep -q -- '-w 600 ' /tmp/work/waits || fail "it does not wait 10 minutes" || return 1
+  ! grep -q before-release /tmp/work/requests && [ "$(signals)" = $night ] || fail "a release's copy was stored or signalled" || return 1
+
+  # Nor does a release wait for the store: by then every database has its copy here.
+  rm -f /tmp/work/go /tmp/shim/*; rm -rf $copies; echo 'always wait' > /tmp/work/answers
+  server-backup >/tmp/work/night 2>&1 & night_run=$!
+  until_there /tmp/work/uploading || return 1
+  [ "$(kept north) $(kept south)" = '1 1' ] || fail "a slow store holds up the next database's copy" || return 1
+  SERVER_BACKUP_WAIT=1 server-backup before-release south || fail "a release waits for the store" || return 1
+  touch /tmp/work/go
+  wait $night_run || { cat /tmp/work/night; return 1; }
 }
 
 a_databases_own_code_has_no_power_in_the_check() {
@@ -185,7 +224,205 @@ an_odd_database_name_fails_and_is_told() {
   server-backup || fail "the one left out by name was not left out"
 }
 
+a_stored_copy_opens_only_with_the_owners_key() {
+  local db file
+  server-backup || return 1
+  age-keygen -o /tmp/work/another-key 2>/dev/null
+  for db in north south; do
+    file=$store/$db/$(basename "$(newest $db)").age
+    [ "$(stored $db)" = 1 ] && [ -s "$file" ] || fail "the store has: $(ls $store/$db)" || return 1
+    ! grep -aqE 'PGDMP|Test Person' "$file" || fail "$db's can be read" || return 1
+    ! age -d -i /tmp/work/another-key -o /tmp/work/opened "$file" 2>/dev/null || fail "another key opened $db's" || return 1
+    age -d -i /root/owner-key -o /tmp/work/opened "$file" && cmp /tmp/work/opened "$(newest $db)" || return 1
+  done
+}
+
+a_wrong_checksum_fails() {
+  local answer
+  for answer in damage short; do
+    rm -rf $copies $store /tmp/work/requests; echo "always $answer" > /tmp/work/answers
+    fails "$answer" server-backup || return 1
+    grep -qx 'FAILED: north south' /tmp/work/out || { cat /tmp/work/out; return 1; }
+    [ "$(kept north) $(kept south) $(signals)" = '1 1 ' ] || fail "$answer: $(ls $copies/*) $(signals)" || return 1
+  done
+}
+
+the_fifth_try_stores_and_a_fifth_failure_fails() {
+  printf '%s\n' hangup garbage echo 403 > /tmp/work/answers
+  SERVER_BACKUP_PAUSE=0.1 server-backup || return 1
+  [ "$(stored north) $(stored south)" = '1 1' ] || fail "not stored: $(ls $store/*)" || return 1
+  python3 - <<'P' || return 1
+import json
+asked = [json.loads(line) for line in open('/tmp/work/requests')]
+at = [r['at'] for r in asked if 'b2_authorize_account' in r['path']]
+assert len(at) == 6, f'{len(at)} tries, not five and one'
+assert all(at[n] - at[n - 1] >= n / 10 for n in range(1, 5)), f'the pauses do not grow: {at}'
+P
+  rm -rf $copies $store /tmp/work/requests
+  printf '%s\n' 503 503 503 503 503 > /tmp/work/answers
+  fails 'the store failed five times' server-backup || return 1
+  grep -qx 'FAILED: north' /tmp/work/out || { cat /tmp/work/out; return 1; }
+  [ "$(kept north) $(stored north) $(stored south)" = '1 0 1' ] || fail "$(ls $copies/* $store/*)" || return 1
+  [ "$(grep -c b2_authorize_account /tmp/work/requests)" = 6 ] || fail "it did not try five times" || return 1
+  server-backup && [ "$(stored north)" = 1 ] || fail "the next night did not store"
+}
+
+a_good_night_signals_and_a_bad_one_says_so_at_once() {
+  the_service_runs || return 1
+  [ "$(signals)" = $night ] || fail "a good night sent: $(signals)" || return 1
+  rm /tmp/work/requests; dump_becomes '[ "$3" != south ] && exec /usr/bin/pg_dump "$@"'
+  fails 'south is not copied' the_service_runs || return 1
+  [ "$(signals)" = $night/fail ] || fail "a bad night sent: $(signals)" || return 1
+  rm /tmp/work/requests $conf/settings
+  fails 'it stopped before it began' the_service_runs || return 1
+  [ "$(signals)" = $night/fail ] || fail "a run that broke off sent: $(signals)" || return 1
+  rm /tmp/work/requests
+  server-backup-tell practice && [ "$(signals)" = $practice ] || fail "the practice sent: $(signals)" || return 1
+  fails 'a signal of no known kind' server-backup-tell other
+}
+
+a_watcher_that_does_not_answer_costs_no_copy() {
+  echo silent > /tmp/work/watcher
+  printf '#!/bin/bash\necho "$*" >> /tmp/work/curls\nexec /usr/bin/curl "$@" -m 1 --retry 0\n' > /tmp/shim/curl; chmod 755 /tmp/shim/curl
+  server-backup > /tmp/work/night 2>&1 || { cat /tmp/work/night; fail "the night failed"; return 1; }
+  [ "$(kept north) $(kept south) $(stored north) $(stored south)" = '1 1 1 1' ] || fail "$(ls $copies/* $store/*)" || return 1
+  grep -q 'did not get the signal' /tmp/work/night || fail "the log does not say so" || return 1
+  grep -q -- '-m 10 --retry 3 ' /tmp/work/curls || fail "it can wait for ever, or tries once"
+}
+
+a_new_database_joins_by_itself() {
+  local each='north south third'
+  server-backup || return 1
+  as postgres createdb third; sql third 'create table t (id int); insert into t values (1)'
+  rm -rf $copies $store
+  server-backup || return 1
+  [ "$(ls $copies | xargs) $(ls $store | xargs)" = "$each $each" ] || fail "$(ls $copies $store)" || return 1
+  rm -rf $copies $store; leave_out third
+  server-backup || return 1
+  [ "$(ls $copies | xargs) $(ls $store | xargs)" = 'north south north south' ] || fail "$(ls $copies $store)"
+}
+
+one_failing_database_does_not_stop_the_rest() {
+  as postgres createdb a_first
+  dump_becomes '[ "$3" != a_first ] && exec /usr/bin/pg_dump "$@"'
+  fails 'a_first is not copied' server-backup || return 1
+  grep -qx 'FAILED: a_first' /tmp/work/out || { cat /tmp/work/out; return 1; }
+  [ "$(kept a_first) $(kept north) $(kept south) $(stored a_first) $(stored north) $(stored south)" = '0 1 1 0 1 1' ] || fail "$(ls $copies/* $store/*)"
+}
+
+a_stuck_copy_is_given_up() {
+  local ended=0
+  stuck || ended=1
+  sql postgres "select pg_terminate_backend(pid) from pg_stat_activity
+    where application_name = 'holder' or usename = 'server_backup_check'" >/dev/null; wait
+  return $ended
+}
+ended_whole() {  # nothing of a copy that was given up is still at work, and the next can start
+  local left
+  left=$(sql postgres "select application_name, query from pg_stat_activity
+    where backend_type = 'client backend' and pid <> pg_backend_pid() and application_name <> 'holder'")
+  [ -z "$left" ] || fail "still at work in Postgres: $left" || return 1
+  left=$(grep -laE '[p]g_dump|[p]g_restore|[s]erver-backup' /proc/[0-9]*/cmdline 2>/dev/null)
+  [ -z "$left" ] || fail "still at work: $(cat $left | tr '\0' ' ')" || return 1
+  flock -n /run/server-backup.lock true || fail "the lock is still held" || return 1
+  nothing_left
+}
+stuck() {
+  # Its own code never ends in the check, lets no one call it off, and holds the check's database.
+  as postgres createdb a_stuck
+  sql a_stuck "create function public.hang(text) returns boolean language plpgsql as \$\$ begin
+      if current_user = 'server_backup_check' then alter database server_backup_check is_template true; end if;
+      while current_user = 'server_backup_check' loop
+        begin perform pg_sleep(60); exception when query_canceled then null; end;
+      end loop; return true; end \$\$;
+    create table names (name text check (public.hang(name))); insert into names values ('Test Person')" || return 1
+  SERVER_BACKUP_LIMIT=4 fails 'a_stuck never ends' timeout 30 server-backup || return 1
+  grep -qx 'FAILED: a_stuck' /tmp/work/out && grep -qx 'a_stuck: given up: not done in 4 seconds' /tmp/work/out || { cat /tmp/work/out; return 1; }
+  [ "$(kept a_stuck) $(kept north) $(kept south) $(stored north) $(stored south)" = '0 1 1 1 1' ] || fail "$(ls $copies/* $store/*)" || return 1
+  ended_whole || return 1
+
+  # Someone takes a table between its dump and its count, which then waits for it.
+  dump_becomes '/usr/bin/pg_dump "$@"; touch /tmp/work/dumped; until [ -e /tmp/work/held ]; do sleep 0.05; done'
+  { until_there /tmp/work/dumped
+    PGAPPNAME=holder as postgres psql -Xqd north -c 'begin' -c 'lock table people' -c '\! touch /tmp/work/held' -c 'select pg_sleep(60)'; } >/dev/null 2>&1 &
+  SERVER_BACKUP_LIMIT=2 fails 'north is held' timeout 30 server-backup before-release north || return 1
+  [ -e /tmp/work/held ] && [ "$(cat /tmp/work/out)" = 'north: given up: not done in 2 seconds' ] || { cat /tmp/work/out; return 1; }
+  ended_whole || return 1
+
+  # Or it is stopped by hand.
+  local copying
+  dump_becomes 'touch /tmp/work/started; sleep 60'
+  server-backup before-release north & copying=$!
+  until_there /tmp/work/started || return 1
+  kill $copying; ! wait $copying || fail "it was not stopped" || return 1
+  ended_whole || return 1
+
+  rm /tmp/shim/pg_dump
+  printf '#!/bin/bash\necho "$*" >> /tmp/work/limits\nexec /usr/bin/timeout "$@"\n' > /tmp/shim/timeout; chmod 755 /tmp/shim/timeout
+  server-backup before-release south || return 1
+  grep -q ' 600 ' /tmp/work/limits || fail "the limit is not 10 minutes"
+}
+
+a_missing_database_is_told_until_left_out() {
+  local _
+  as postgres createdb third; sql third 'create table t (id int)'
+  server-backup || return 1
+  drop third
+  for _ in 1 2; do  # each night
+    rm -rf $copies/north $copies/south $store
+    fails 'third is gone' server-backup || return 1
+    grep -qx 'FAILED: third' /tmp/work/out || { cat /tmp/work/out; return 1; }
+    [ "$(kept third) $(stored north) $(stored south) $(stored third)" = '1 1 1 0' ] || fail "$(ls $copies/* $store/*)" || return 1
+  done
+  leave_out third
+  server-backup
+}
+
+# What must be in no log, no signal and no other user's sight.
+secrets=('Test Person' server-secret-key token-server upload-token night-code practice-code AGE-SECRET-KEY
+  "$(printf %s server:server-secret-key | base64)")
+only_signals() {  # <requests>: a signal is an address, and nothing with it
+  python3 - "$1" <<'P'
+import json, sys
+signals = [r for r in map(json.loads, open(sys.argv[1])) if r['path'].startswith('/ping/')]
+assert signals, 'no signal was sent'
+for r in signals:
+    assert r['path'] in ('/ping/night-code', '/ping/night-code/fail', '/ping/practice-code') and r['body'] == '', r
+    assert set(r['headers']) <= {'Host', 'User-Agent', 'Accept'} and r['headers']['User-Agent'].startswith('curl/'), r
+P
+}
+no_record_or_key_in_a_log_or_signal() {  # the last: every run of the cases before it
+  local secret
+  [ "$(grep -c '^FAILED: ' /tmp/said)" -ge 10 ] && grep -q '^north: stored' /tmp/said || fail "the runs before this one were not read" || return 1
+  for secret in "${secrets[@]}"; do
+    ! grep -aF -- "$secret" /tmp/said || fail "in a log: $secret" || return 1
+    ! grep -aF -- "$secret" "$log" || fail "in Postgres's log: $secret" || return 1
+  done
+  only_signals /tmp/asked
+}
+
+no_secret_or_record_leaves_the_job() {
+  local secret watching
+  touch /tmp/work/slow  # so that each command is there long enough to be seen
+  ( until [ -e /tmp/work/stop ]; do cat /proc/[0-9]*/cmdline /proc/[0-9]*/environ 2>/dev/null | tr '\0' ' '; echo; done > /tmp/work/seen ) & watching=$!
+  the_service_runs >/tmp/work/night 2>&1; local ran=$?
+  dump_becomes '[ "$3" != south ] && exec /usr/bin/pg_dump "$@"'
+  the_service_runs >>/tmp/work/night 2>&1
+  touch /tmp/work/stop; wait $watching
+  [ $ran = 0 ] && grep -q 'FAILED: south' /tmp/work/night || { cat /tmp/work/night; return 1; }
+  for secret in 'pg_dump -Fc' server-backup-store 'server-backup-tell night fail' 'curl '; do
+    grep -aqF -- "$secret" /tmp/work/seen || fail "never seen: $secret" || return 1
+  done
+  for secret in "${secrets[@]}"; do
+    ! grep -aqF -- "$secret" /tmp/work/seen || fail "in a command or its environment: $secret" || return 1
+  done
+  ! grep -raqE 'PGDMP|Test Person' $store || fail "a copy left unencrypted" || return 1
+  only_signals /tmp/work/requests
+}
+
 # Debian's own cluster, which a server's is: its pg_hba.conf lets a system user sign in as the role of its name.
+# Its psql is a wrapper that takes most of a night's second here, so the cases use the real one.
+ln -s /usr/lib/postgresql/16/bin/psql /usr/local/bin/
 pg_createcluster 16 main -o fsync=off --start >/dev/null || exit 2
 log=$(ls /var/log/postgresql/*.log)
 for db in north south; do
@@ -197,7 +434,10 @@ for db in north south; do
            insert into \"Visits, all\" select '2026-01-01'::timestamptz + n * interval '1 day' from generate_series(1, 25) n" || exit 2
 done
 printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/systemctl; chmod +x /usr/local/bin/systemctl # no systemd runs here
-bash /src/install.sh && bash /src/install.sh || mkdir -p /etc/server-backup
+bash /src/install.sh && bash /src/install.sh || mkdir -p $conf
+age-keygen -o /root/owner-key 2>/dev/null
+python3 /src/test/stand-in.py &
+for _ in $(seq 100); do curl -s http://127.0.0.1:8090/up >/dev/null && break; sleep 0.05; done
 
 check the_timer_is_for_half_past_two_in_india_and_catches_up
 check a_copy_holds_every_table
@@ -207,4 +447,15 @@ check copies_go_after_14_days_but_never_the_newest
 check a_release_waits_for_the_copy_at_work
 check a_databases_own_code_has_no_power_in_the_check
 check an_odd_database_name_fails_and_is_told
+check a_stored_copy_opens_only_with_the_owners_key
+check a_wrong_checksum_fails
+check the_fifth_try_stores_and_a_fifth_failure_fails
+check a_good_night_signals_and_a_bad_one_says_so_at_once
+check a_watcher_that_does_not_answer_costs_no_copy
+check a_new_database_joins_by_itself
+check one_failing_database_does_not_stop_the_rest
+check a_stuck_copy_is_given_up
+check a_missing_database_is_told_until_left_out
+check no_secret_or_record_leaves_the_job
+check no_record_or_key_in_a_log_or_signal
 exit $failed

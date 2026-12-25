@@ -1,0 +1,8 @@
+#!/bin/bash
+# server-backup-tell <night or practice> [fail]: tells the watcher outside that it went well,
+# or failed, and nothing else. The address is a secret: it is read from a file of root's and
+# given to curl on its input, never on a command line, and curl's own words are not shown.
+set -euo pipefail
+case "$*" in night | practice | 'night fail' | 'practice fail') ;; *) echo "usage: server-backup-tell <night or practice> [fail]" >&2; exit 2 ;; esac
+address=$(tr -d '[:space:]' < "/etc/server-backup/ping-$1")
+printf 'url = "%s"\n' "$address${2:+/$2}" | curl -fs -m 10 --retry 3 --retry-all-errors -o /dev/null --config - 2>/dev/null
