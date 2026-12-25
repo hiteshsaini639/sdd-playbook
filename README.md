@@ -88,6 +88,7 @@ grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 - `practices/side-sessions.md` — a second session on the same machine, without breaking the first
 - `practices/project-files.md` — one files folder beside each project, one index for the machine; nothing loose in the home folder
 - `practices/unattended-job-alerts.md` — a scheduled job proves its output; alerts for failed, never ran, machine down
+- `practices/server-backups.md` — every database of a server copied, proved, stored outside and locked by one job: the choices, a new project, a new server, a restore, a hidden copy, what each email means
 - `practices/production-deploys.md` — keep the running version by a tag, wait for healthy, go back by itself; the rollback run locally before it is needed; the hosting plan read before a release day
 - `practices/rebuild-rehearsal.md` — a lost server rebuilt from the backup alone on a machine that can reach nobody: fetch, close, try, then unlock; once to correct the guide, once by its own text and timed
 - `practices/learning-loop.md` — the same mistake never twice: each lesson written at once where it is read when it matters, a repeat made a check; at a release, the findings
@@ -110,12 +111,14 @@ grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 - `skills/` — the Claude Code skills that run these practices; linked into a project (`skills/README.md`)
 - `hooks/` — the git and Claude Code hooks that refuse a broken rule; installed by `hooks/link.sh`
 - `mods/` — Claude Code mods every project shares; installed per account by `mods/install.sh`
+- `server-backup/` — the nightly backup job, its set-up, its practice restore and its tests (`practices/server-backups.md`)
 - `machine/` — per-machine setup: the lid rule, `claude-keep-awake`, `claude-notify` and `workspaces.sh`, installed by `machine/install.sh` (`practices/machines.md`); `sync-projects`, which moves every project's pin after a push here, and `unmerged-lessons`, which lists lessons left on a branch (`practices/multi-repo-sdd.md`)
 - `templates/` — generic spec/plan/tasks/issue, a one-file fix, the constitution, and the issues and prompts READMEs; the skills read spec, plan, tasks and fix here, with each project's changes from its additions
 - `work/` — the playbook's own parked work, mostly practices still being learned (`W<n>` files, `practices/parked-work.md`)
 - `decisions/` — ADRs that apply to any project
   - `ADR-0001-proper-fix-first.md` — the proper fix by default; a shortcut only with its proper fix planned
   - `ADR-0002-production-only-testing.md` — one environment: trials on production behind permissions and a test business, no staging server
+  - `ADR-0003-one-backup-job-for-a-server.md` — one job, store, opening key and watcher for every database on a server; a new project joins by existing
 
 ## Companion tools
 Separate repos, general to any project, installed once per machine rather than per project.

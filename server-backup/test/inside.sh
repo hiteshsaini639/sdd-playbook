@@ -207,6 +207,7 @@ a_databases_own_code_has_no_power_in_the_check() {
     \$\$ begin if current_user <> 'project' then raise exception 'loud'; end if; return true; end \$\$;
     create table public.names (name text check (public.loud(name))); insert into public.names values ('Test Person')"
   : > "$log"
+  sleep 1  # a copy's name holds its second, and two made in one would be one file
   fails 'hostile did not restore' server-backup || return 1
   grep -qx 'FAILED: hostile' /tmp/work/out && grep -q 'the rows of "names"' /tmp/work/out || { cat /tmp/work/out; return 1; }
   ! grep -h 'Test Person' /tmp/work/out "$log" || fail "a row is in a log" || return 1

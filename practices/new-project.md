@@ -36,6 +36,10 @@ Among the first decisions in `specs/roadmap.md`: where AI helps the
 product's users (`ai-features.md` → Look for it in every feature), so the
 first features plan the seam instead of adding it later.
 
+If it will share a server that has the nightly backup job, its database joins
+by itself. Its privacy page has to name the company that stores the copies
+(`server-backups.md` → A new project).
+
 Each product repo gets a **Checks** section in its own `CLAUDE.md`
 (`verification-harness.md`), committed there, and a port table and one-command
 start (`local-dev.md`).

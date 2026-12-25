@@ -29,6 +29,7 @@ Read the one practice you need. Do not read all of them.
 | Working beside another session | `practices/side-sessions.md` |
 | Saving a file outside a repo, making a worktree, or tidying a machine full of projects | `practices/project-files.md` |
 | Scheduling a job nobody watches; mailing errors read from a log | `practices/unattended-job-alerts.md` |
+| Backing up a server's databases; restoring or fetching a copy; a backup's email; the practice restore | `practices/server-backups.md` |
 | Writing or changing a deploy script, or its rollback; planning a release day | `practices/production-deploys.md` |
 | Learned something, or a mistake came back; releasing to production | `practices/learning-loop.md` |
 | Starting a new project | `practices/new-project.md` |

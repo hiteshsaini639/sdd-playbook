@@ -90,20 +90,34 @@ compare() {  # <database> <its counts> <its copy's>
           exit bad }' <(printf '%s\n' "$2") <(printf '%s\n' "$3")
 }
 
-make() {  # <database> <file>: its dump, which counts only if this ends 0
-  local db=$1 live copied said at
-  as postgres pg_dump -Fc -d "$db" > "$2"
-  live=$(counts postgres "$db")
+restore() {  # <database>: the copy on its input, into the check's own database
+  local said at
   make_check
   # What it says can hold a row, so only the object it stopped at is told.
-  if ! said=$(as "$check" pg_restore --exit-on-error --no-owner --no-privileges -d "$check" < "$2" 2>&1); then
+  if ! said=$(as "$check" pg_restore --exit-on-error --no-owner --no-privileges -d "$check" 2>&1); then
     at=$(sed -nE 's/^pg_restore: from TOC entry [0-9]+; [0-9]+ [0-9]+ //p; s/^pg_restore: error: COPY failed for table ("[^"]+").*/the rows of \1/p' <<< "$said" | head -n 1 | tr -cd '[:print:]')
-    echo "$db: the copy does not restore${at:+, stopped at: $at}"
+    echo "$1: the copy does not restore${at:+, stopped at: $at}"
     exit 1
   fi
+}
+
+make() {  # <database> <file>: its dump, which counts only if this ends 0
+  local db=$1 live copied
+  as postgres pg_dump -Fc -d "$db" > "$2"
+  live=$(counts postgres "$db")
+  restore "$db" < "$2"
   copied=$(counts "$check" "$check")
   compare "$db" "$live" "$copied"
   sync "$2"
+}
+
+# For practice.sh, in a Postgres made for that alone: with no live database to compare with,
+# it says what the copy on its input holds, in the words of the night's log.
+try() {  # <database>
+  local copied
+  restore "$1"
+  copied=$(counts "$check" "$check")
+  compare "$1" "$copied" "$copied"
 }
 
 # However a copy ends, nothing it started goes on: not here, and not in Postgres, where a
@@ -212,6 +226,7 @@ case "$#${1-}" in
   2one) copy "$2" ;;
   3make) make "$2" "$3" ;;
   2store) store "$2" ;;
+  2try) try "$2" ;;
   2before-release) copy "$2" -before-release ;;
   *) echo "usage: server-backup [before-release <database>]" >&2; exit 2 ;;
 esac

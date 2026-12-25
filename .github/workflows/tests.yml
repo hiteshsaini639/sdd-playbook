@@ -10,3 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: tests/run.sh
+  server-backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y age
+      - run: server-backup/test.sh
