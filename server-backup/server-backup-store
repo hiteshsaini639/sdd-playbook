@@ -43,7 +43,8 @@ def upload(conf, body, name):
         'Content-Type': 'application/octet-stream',
         'X-Bz-Content-Sha1': sha1,
     }, body)
-    if stored['contentLength'] != len(body) or stored['contentSha1'] != sha1:
+    # The store's page for this call has the size as text, its other pages as a number.
+    if int(stored['contentLength']) != len(body) or stored['contentSha1'] != sha1:
         raise NotWhole
 
 
