@@ -1,0 +1,156 @@
+#!/bin/bash
+# Copies every database of this server's Postgres, and keeps a copy only once it was
+# restored and has every table and row. install.sh puts it at /usr/local/sbin/server-backup,
+# and server-backup.timer runs it each night.
+#
+#   server-backup                             every database, then the old copies removed
+#   server-backup before-release <database>   one, now; ends 0 only when its copy is kept
+set -euo pipefail
+shopt -s nullglob
+umask 077
+export LC_ALL=C
+cd /
+
+copies=/root/server-backups
+days=14
+# The database a copy is restored into, the role that owns it, and the system user who signs
+# in as that role. A copy holds its project's own code, and restoring runs it: so all of the
+# check is done by this role, which has no power, and never by the superuser.
+check=server_backup_check
+
+as() { runuser -u "$1" -- "${@:2}"; }
+sql() { as postgres psql -XAtq -v ON_ERROR_STOP=1 -v check="$check" -d postgres "$@"; }
+
+drop_check() {  # only if it is ours: a project's database may have that name
+  local ours
+  ours=$(sql <<< "select 1 from pg_database where datname = :'check' and datdba = :'check'::regrole")
+  [ -n "$ours" ] || return 0
+  # A template cannot be dropped, and a copy's code can make it one.
+  sql <<< 'alter database :"check" is_template false; drop database :"check" with (force);'
+}
+make_check() {
+  drop_check  # left by a run that was cut off
+  # A copy's code can change this role's own settings for the next one. "terse" keeps the row
+  # a restore stopped at out of Postgres's log.
+  sql <<'SQL'
+alter role :"check" reset all;
+alter role :"check" set log_error_verbosity = terse;
+create database :"check" owner :"check" template template0;
+revoke all on database :"check" from public;
+SQL
+}
+
+# A line for each table: its rows, a tab, its name. The rows are read with COPY, as pg_dump
+# does: planning a count(*) runs code kept in a table's indexes, in the live database as the
+# superuser. The settings are given because a database's owner can have changed them.
+counts() {  # <role> <database>
+  as "$1" env PGCLIENTENCODING=UTF8 PGOPTIONS='-c search_path=pg_catalog -c standard_conforming_strings=on' \
+    psql -XAtq -v ON_ERROR_STOP=1 -d "$2" <<'SQL' |
+-- COPY never writes a row that starts with \#, so that marks a table's name. One column is
+-- enough to count by, a small one if there is one. A partitioned table has no rows of its own.
+select format('select %L', E'\\#' || trim(both '"' from to_json(n.nspname || '.' || c.relname)::text)),
+       case c.relkind when 'r' then format('copy %I.%I %s to stdout', n.nspname, c.relname,
+         (select '(' || quote_ident(attname) || ')' from pg_attribute
+          where attrelid = c.oid and attnum > 0 and not attisdropped and attgenerated = ''
+          order by attlen < 0, attnum limit 1)) end
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where c.relkind in ('r', 'p') and n.nspname !~ '^pg_' and n.nspname <> 'information_schema'
+order by n.nspname, c.relname
+\gexec
+SQL
+    awk 'function tell() { if (table != "") print rows "\t" table }
+         /^\\#/ { tell(); table = substr($0, 3); rows = 0; next }
+         { rows++ }
+         END { tell() }'
+}
+
+compare() {  # <database> <its counts> <its copy's>
+  # Up to 5 rows of a table may change between the dump and the count.
+  awk -F '\t' -v db="$1" '
+    !NF { next }
+    FILENAME == ARGV[1] { live[$2] = $1; all += $1; next }
+    { seen++; rows += $1 }
+    !($2 in live) { print db ": not in the live database: " $2; bad = 1; next }
+    { d = live[$2] - $1; if (d > 5 || d < -5) { print db ": " $2 " has " live[$2] " rows, its copy " $1; bad = 1 }
+      delete live[$2] }
+    END { for (table in live) { print db ": not in the copy: " table; bad = 1 }
+          if (all && !rows) { print db ": no row is in the copy"; bad = 1 }
+          if (!bad) print db ": proved: " seen + 0 " tables, " rows + 0 " rows"
+          exit bad }' <(printf '%s\n' "$2") <(printf '%s\n' "$3")
+}
+
+copy() {  # <database> [what its file's name ends with]
+  local db=$1 home=$copies/$1 file live copied said at
+  # The name becomes a folder and a file.
+  [[ $db =~ ^[A-Za-z0-9_-]+$ ]] || { echo "$db: not copied: a name may hold letters, digits, - and _ alone"; exit 1; }
+
+  # Held for this one copy, so that a release never waits for a whole night.
+  exec 9>/run/server-backup.lock
+  flock -w "${SERVER_BACKUP_WAIT:-600}" 9 || { echo "$db: not copied: another copy is still being made"; exit 1; }
+  rm -f "$copies"/*/.*.part  # left by a run that was cut off
+  mkdir -p "$home"
+  file=$db-$(date -u +%Y%m%dT%H%M%SZ)${2-}
+  part=$home/.$file.part
+  trap 'rm -f "$part"; drop_check' EXIT
+
+  as postgres pg_dump -Fc -d "$db" > "$part"
+  live=$(counts postgres "$db")
+  make_check
+  # What it says can hold a row, so only the object it stopped at is told.
+  if ! said=$(as "$check" pg_restore --exit-on-error --no-owner --no-privileges -d "$check" < "$part" 2>&1); then
+    at=$(sed -nE 's/^pg_restore: from TOC entry [0-9]+; [0-9]+ [0-9]+ //p; s/^pg_restore: error: COPY failed for table ("[^"]+").*/the rows of \1/p' <<< "$said" | head -n 1 | tr -cd '[:print:]')
+    echo "$db: the copy does not restore${at:+, stopped at: $at}"
+    exit 1
+  fi
+  copied=$(counts "$check" "$check")
+  compare "$db" "$live" "$copied"
+  sync "$part"
+  mv "$part" "$home/$file.dump"
+  echo "$db: kept: $file.dump, $(stat -c %s "$home/$file.dump") bytes"
+}
+
+# By the time in a copy's name: a file put back during a restore has a new date. A database's
+# newest copy stays whatever its age, unless the database was left out by name.
+remove_old() {
+  local oldest home db names name
+  oldest=$(date -u -d "$days days ago" +%Y%m%dT%H%M%SZ)
+  for home in "$copies"/*/; do
+    db=$(basename "$home")
+    names=$(ls "$home" | sed -nE "/^$db-[0-9]{8}T[0-9]{6}Z(-before-release)?\.dump$/p")
+    if [[ " $LEAVE_OUT " != *" $db "* ]]; then names=$(head -n -1 <<< "$names"); fi
+    for name in $names; do
+      if [[ ${name#"$db-"} < $oldest ]]; then rm -f "$home$name"; echo "$db: removed after $days days: $name"; fi
+    done
+  done
+}
+
+night() {
+  local list db failed=
+  . /etc/server-backup/settings
+  LEAVE_OUT=$(xargs <<< "${LEAVE_OUT-}")
+  # After a restart this can start before Postgres does.
+  for _ in $(seq 300); do pg_isready -q && break; sleep 1; done
+  # Every one but Postgres's own, the check's, and those left out by name. An odd name comes
+  # as JSON, so that it stays one line; copy() refuses it.
+  list=$(sql -v leave_out="$LEAVE_OUT" <<'SQL'
+select case when datname ~ '^[A-Za-z0-9_-]+$' then datname else to_json(datname::text)::text end
+from pg_database
+where datname not in ('postgres', 'template0', 'template1') and datdba <> :'check'::regrole
+  and datname <> all (string_to_array(:'leave_out', ' '))
+order by datname
+SQL
+  )
+  while IFS= read -r db; do
+    # A process of its own, so that whatever stops it stops this copy alone.
+    [ -z "$db" ] || "$0" one "$db" < /dev/null || failed="$failed $db"
+  done <<< "$list"
+  remove_old
+  if [ -n "$failed" ]; then echo "FAILED:$failed"; exit 1; fi
+}
+
+case "$#${1-}" in
+  0) night ;;
+  2one) copy "$2" ;;
+  2before-release) copy "$2" -before-release ;;
+  *) echo "usage: server-backup [before-release <database>]" >&2; exit 2 ;;
+esac

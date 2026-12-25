@@ -1,0 +1,9 @@
+[Unit]
+Description=Copy every database on this server and prove that each copy restores
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/server-backup
+TimeoutStartSec=1h
+Nice=10
