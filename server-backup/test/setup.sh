@@ -142,7 +142,7 @@ the_setup_shows_and_keeps_no_secret() {  # the last: every run of the cases befo
     "600 $conf/ping-night 600 $conf/ping-practice 600 $conf/settings 600 $conf/store.json 600" ] || fail "$(ls -la $conf /tmp/pc)" || return 1
   [ "$(find $conf /tmp/pc -type f | wc -l)" = 5 ] || fail "more was left: $(find $conf /tmp/pc -type f)" || return 1
   # The job reads them as they are.
-  printf '#!/bin/bash\ncat >> /tmp/work/signals\n' > /tmp/shim/curl; chmod 755 /tmp/shim/curl
+  printf '#!/bin/bash\ncat >> /tmp/work/signals\necho OK\n' > /tmp/shim/curl; chmod 755 /tmp/shim/curl
   server-backup-tell night && server-backup-tell practice; rm /tmp/shim/curl
   [ "$(cat /tmp/work/signals)" = "$(printf 'url = "%s"\n' $night $practice)" ] || fail "$(cat /tmp/work/signals)" || return 1
   (. $conf/settings && [ "${LEAVE_OUT?}" = '' ] && [ "$RECIPIENT" = "$(age-keygen -y "$opening")" ]) || fail "$(cat $conf/settings)" || return 1

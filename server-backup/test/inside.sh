@@ -307,6 +307,17 @@ a_watcher_that_does_not_answer_costs_no_copy() {
   grep -q -- '-m 10 --retry 3 ' /tmp/work/curls || fail "it can wait for ever, or tries once"
 }
 
+a_watcher_that_does_not_know_the_check_was_not_told() {
+  printf 'http://127.0.0.1:8090%s-gone\n' $night > $conf/ping-night
+  printf 'http://127.0.0.1:8090%s-gone\n' $practice > $conf/ping-practice
+  server-backup > /tmp/work/night 2>&1 || { cat /tmp/work/night; fail "the night failed"; return 1; }
+  [ "$(kept north) $(kept south) $(stored north) $(stored south)" = '1 1 1 1' ] || fail "$(ls $copies/* $store/*)" || return 1
+  grep -q 'did not get the signal' /tmp/work/night || { cat /tmp/work/night; fail "the log does not say so"; return 1; }
+  fails 'the practice was told to no check' server-backup-tell practice || return 1
+  [ "$(signals)" = "$night-gone $practice-gone" ] || fail "sent: $(signals)" || return 1
+  rm /tmp/work/requests  # these addresses are none of the set-up's
+}
+
 a_new_database_joins_by_itself() {
   local third=third-before-release  # an ending that a release's copy has, and this database's own name
   local each="north south $third"
@@ -471,6 +482,7 @@ check a_wrong_checksum_fails
 check the_fifth_try_stores_and_a_fifth_failure_fails
 check a_good_night_signals_and_a_bad_one_says_so_at_once
 check a_watcher_that_does_not_answer_costs_no_copy
+check a_watcher_that_does_not_know_the_check_was_not_told
 check a_new_database_joins_by_itself
 check one_failing_database_does_not_stop_the_rest
 check a_stuck_copy_is_given_up

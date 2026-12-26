@@ -1,6 +1,7 @@
 """Stands in for the outside store (Backblaze B2's calls) and for the watcher, on
 127.0.0.1:8090. A key does only what it holds, an upload answers with what arrived, and a
-bucket locks and refuses as Backblaze's own pages of each call say.
+bucket locks and refuses as Backblaze's own pages of each call say. The watcher answers 200 to
+every signal and says in the body whether it knows the address.
 
 In /tmp/work: "requests" holds all it was sent, a line of JSON each, and "store" the files it
 keeps. "answers" makes the store misbehave, a line for each try, used up in order; one that
@@ -28,6 +29,7 @@ KEYS = {
 BUCKETS = {'b1': {'bucketId': 'b1', 'bucketName': 'for-the-job', 'bucketType': 'allPrivate', 'bucketInfo': {},
                   'lifecycleRules': [], 'fileLockEnabled': False, 'defaultRetention': None}}
 FILES = {}
+CHECKS = {f'/ping/{check}-code{end}' for check in ('night', 'practice') for end in ('', '/fail')}
 # The fields each call takes, from the store's own page of it. Any other is refused, as the real
 # store does: the account's ID, too, by a call that does not list it.
 FIELDS = {
@@ -106,7 +108,7 @@ class StandIn(BaseHTTPRequestHandler):
             shown = [{**file, 'body': len(file['body'])} for file in FILES.values()]
             return self.say(200, {'keys': KEYS, 'buckets': BUCKETS, 'files': shown})
         if signal:
-            return time.sleep(3) if read('watcher').strip() == 'silent' else self.say(200, b'OK')
+            return time.sleep(3) if read('watcher').strip() == 'silent' else self.say(200, b'OK' if url.path in CHECKS else b'OK (not found)')
         call = getattr(self, url.path.rsplit('/', 1)[-1], None) if '/b2_' in url.path else None
         return call(url, body) if call else self.say(404, {'code': 'not_found'})
 
