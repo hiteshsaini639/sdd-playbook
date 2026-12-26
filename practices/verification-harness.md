@@ -56,19 +56,17 @@ repeated only when an acceptance criterion names repeated runs, or the
 owner agrees: each one is minutes of someone waiting. A test that passes
 only sometimes is an issue to file, not a reason to rerun until green.
 
-A branch cut from an older point, such as a release branch cut from
-`production`, lacks the test fixes `main` gained since. When its run is
-red on such a test alone, one whose issue is fixed on `main`, the red is
-that old flake, not the change's: one rerun at the owner's word, and no
-new issue. The release's record names it. [4]
+An older branch, such as a release branch cut from `production`, lacks the
+test fixes `main` gained since. When its run is red only on a test whose
+issue is fixed on `main`, rerun it once at the owner's word, open no new
+issue, and name it in the release's record. [4]
 
 When two pull requests in one repo both change `.github/workflows/`,
 the one merged second makes a workflow file neither branch holds. A
 `gh` login without GitHub's `workflow` permission is refused that merge
 ("refusing to allow an OAuth App to create or update workflow"), even
 though its pushes went through. Merge the default branch into the
-second branch first and push that (git, not the API). Its run then
-tests the two changes together, and the merge writes nothing new. [5]
+second branch first and push that (git, not the API). [5]
 
 ## A test waits on the event, not the clock
 When writing a test that waits for something (a page loaded, a dialog
@@ -93,16 +91,19 @@ with, or never ends. [14]
 When setting up a repo's test scripts, pin the time zone they run in (`TZ`),
 the same on every workstation and in CI. A page that shows a time in the
 viewer's zone gives a different date at 04:00 in Kolkata than at 22:30 UTC, so
-a test that reads it passes where it was written and fails only in CI, after
-the whole feature has been built against it. [8]
+a test that reads it passes where it was written and fails only in CI. [8]
 
 ## Scripts are tested on the server's tools
 When a test image or container runs scripts that will run on a server, give
 it the server's version of every tool those scripts call, not only of the one
-known to differ. A base image brings its own release's tools, and a newer
-release of the same tool can behave differently. Write the server's OS release
+known to differ. A newer release can behave differently. Write the server's OS release
 and tool versions where the deploy is described, and have the image's build
 fail when a version is not the server's. [9]
+
+## A stand-in refuses what the real service refuses
+Before a test stands something in for an outside service, list the fields each
+call takes from that service's own page, and refuse any other. One kinder than
+the real one stays green until the first real use. [16]
 
 ## A form test saves the way a person does
 When testing a form whose boxes check what was typed only once they are left
@@ -201,3 +202,6 @@ standing breach.
    release's web deploy. The session recorded a freeze, as in 11; the
    hosting plan had expired that day and the provider had switched the
    server off, for over seven hours.
+16. The backup job's set-up, 26 Dec 2026: it sent the account's ID with every
+    call to the store. The stand-in checked three calls of nine; the store
+    refused two others on the owner's first run.
