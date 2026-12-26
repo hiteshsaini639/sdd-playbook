@@ -28,11 +28,18 @@ KEYS = {
 BUCKETS = {'b1': {'bucketId': 'b1', 'bucketName': 'for-the-job', 'bucketType': 'allPrivate', 'bucketInfo': {},
                   'lifecycleRules': [], 'fileLockEnabled': False, 'defaultRetention': None}}
 FILES = {}
-# The fields a call takes. Any other is refused, as bucketId is by b2_create_key since its v4.
+# The fields each call takes, from the store's own page of it. Any other is refused, as the real
+# store does: the account's ID, too, by a call that does not list it.
 FIELDS = {
+    'b2_list_buckets': {'accountId', 'bucketId', 'bucketName', 'bucketTypes'},
     'b2_create_bucket': {'accountId', 'bucketName', 'bucketType', 'bucketInfo', 'fileLockEnabled', 'lifecycleRules'},
     'b2_update_bucket': {'accountId', 'bucketId', 'bucketType', 'bucketInfo', 'fileLockEnabled', 'lifecycleRules', 'defaultRetention'},
     'b2_create_key': {'accountId', 'capabilities', 'keyName', 'validDurationInSeconds', 'bucketIds', 'namePrefix'},
+    'b2_delete_key': {'applicationKeyId'},
+    'b2_get_upload_url': {'bucketId'},
+    'b2_list_file_versions': {'bucketId', 'startFileName', 'startFileId', 'maxFileCount', 'prefix', 'delimiter'},
+    'b2_download_file_by_id': {'fileId'},
+    'b2_delete_file_version': {'fileName', 'fileId', 'bypassGovernance'},
 }
 
 
@@ -81,8 +88,8 @@ class StandIn(BaseHTTPRequestHandler):
     def asked(self, url, body):
         """A call's fields, from its address or its body: the store takes either. None once refused."""
         fields = json.loads(body) if body else {name: value[0] for name, value in parse_qs(url.query).items()}
-        known = FIELDS.get(url.path.rsplit('/', 1)[-1])
-        if known and not (set(fields) <= known and fields.get('accountId') == 'acc'):
+        known = FIELDS[url.path.rsplit('/', 1)[-1]]
+        if not set(fields) <= known or ('accountId' in known and fields.get('accountId') != 'acc'):
             return self.say(400, {'code': 'bad_request'})
         return fields
 
@@ -144,7 +151,7 @@ class StandIn(BaseHTTPRequestHandler):
 
     def b2_list_buckets(self, url, body):
         asked = self.asked(url, body)
-        if not self.may('listBuckets', asked.get('bucketId')):
+        if not asked or not self.may('listBuckets', asked.get('bucketId')):
             return None
         if wrong('garbage'):
             return self.say(200, b'<html>Sign in to the network</html>')
@@ -184,7 +191,7 @@ class StandIn(BaseHTTPRequestHandler):
 
     def b2_delete_key(self, url, body):
         asked = self.asked(url, body)
-        if not self.may('deleteKeys'):
+        if not asked or not self.may('deleteKeys'):
             return None
         if KEYS.pop(asked['applicationKeyId'], None) is None:
             return self.say(400, {'code': 'bad_request'})
@@ -193,8 +200,9 @@ class StandIn(BaseHTTPRequestHandler):
     def b2_get_upload_url(self, url, body):
         if self.trouble == 'garbage':
             return self.say(200, b'<html>Back soon</html>')
-        bucket = self.asked(url, body)['bucketId']
-        if not self.may('writeFiles', bucket):
+        asked = self.asked(url, body)
+        bucket = asked and asked['bucketId']
+        if not asked or not self.may('writeFiles', bucket):
             return None
         if bucket not in BUCKETS:
             return self.say(400, {'code': 'bad_bucket_id'})
@@ -241,7 +249,7 @@ class StandIn(BaseHTTPRequestHandler):
 
     def b2_list_file_versions(self, url, body):
         asked = self.asked(url, body)
-        if not self.may('listFiles', asked['bucketId']):
+        if not asked or not self.may('listFiles', asked['bucketId']):
             return None
         found = [f for f in FILES.values() if f['bucketId'] == asked['bucketId'] and f['fileName'].startswith(asked.get('prefix', ''))]
         # By name, and the newest first of those with one name.
@@ -249,14 +257,16 @@ class StandIn(BaseHTTPRequestHandler):
         return self.say(200, {'files': found, 'nextFileName': None, 'nextFileId': None})
 
     def b2_download_file_by_id(self, url, body):
-        file = FILES.get(self.asked(url, body)['fileId'])
-        if not self.may('readFiles', file and file['bucketId']):
+        asked = self.asked(url, body)
+        file = asked and FILES.get(asked['fileId'])
+        if not asked or not self.may('readFiles', file and file['bucketId']):
             return None
         return self.say(200, file['body']) if file else self.say(404, {'code': 'not_found'})
 
     def b2_delete_file_version(self, url, body):
-        file = FILES.get(self.asked(url, body)['fileId'])
-        if not self.may('deleteFiles', file and file['bucketId']):
+        asked = self.asked(url, body)
+        file = asked and FILES.get(asked['fileId'])
+        if not asked or not self.may('deleteFiles', file and file['bucketId']):
             return None
         if not file:
             return self.say(400, {'code': 'file_not_present'})

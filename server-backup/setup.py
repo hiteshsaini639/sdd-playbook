@@ -31,6 +31,8 @@ WATCHER = r'https://hc-ping\.com/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 KEY_FILE = os.path.expanduser('~/server-backup-key.txt')
 CONF = '/etc/server-backup'
 STORE = '/usr/local/sbin/server-backup-store'
+# The calls that take the account's ID. The store refuses a field that a call does not take.
+OF_ACCOUNT = ('b2_list_buckets', 'b2_create_bucket', 'b2_update_bucket', 'b2_create_key')
 
 PLAN = f"""
 On your word, this will:
@@ -80,10 +82,15 @@ class Account:
 
     def ask(self, name, **fields):
         base = self.at['downloadUrl' if name == 'b2_download_file_by_id' else 'apiUrl']
-        return ask(f'{base}/b2api/v4/{name}', self.token, fields)
+        try:
+            return ask(f'{base}/b2api/v4/{name}', self.token, fields)
+        except Refused as answer:
+            raise Refused(f'{answer}, to {name}') from None
 
     def call(self, name, **fields):
-        return json.loads(self.ask(name, accountId=self.id, **fields))
+        if name in OF_ACCOUNT:
+            fields['accountId'] = self.id
+        return json.loads(self.ask(name, **fields))
 
     def refuses(self, name, **fields):
         """This key has no right to that call. A lock that refuses says access_denied, and says nothing of the key."""
@@ -92,7 +99,7 @@ class Account:
         except Refused as answer:
             if not str(answer).startswith('401'):
                 raise
-            return str(answer) == '401 unauthorized'
+            return str(answer).startswith('401 unauthorized')
         return False
 
 

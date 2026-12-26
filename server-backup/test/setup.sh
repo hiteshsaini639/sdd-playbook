@@ -136,7 +136,7 @@ the_setup_never_runs_over_a_finished_one() {
 
 the_setup_shows_and_keeps_no_secret() {  # the last: every run of the cases before it
   local secret
-  echo echo > /tmp/work/wrong; stops 'an answer that repeats a key' '(400)' || return 1
+  echo echo > /tmp/work/wrong; stops 'an answer that repeats a key' '(400, to b2_create_key)' || return 1
   rm /tmp/work/wrong; does || return 1
   [ "$(stat -c '%a %n' $conf/* | xargs) $(stat -c %a "$opening")" = \
     "600 $conf/ping-night 600 $conf/ping-practice 600 $conf/settings 600 $conf/store.json 600" ] || fail "$(ls -la $conf /tmp/pc)" || return 1
