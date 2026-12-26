@@ -12,6 +12,10 @@ business's app.
 - **Ask first, and keep the answer.** Each number has a yes or a no, with
   who asked and when. One word in the message stops them, and the app acts
   on it by itself.
+- **Where a signed form is the yes,** as on an admission, only a no is kept: never
+  write a yes that nobody gave. Then a lost no means a message to somebody
+  who refused. The steps of a database restore switch sending off before the app
+  starts, until the noes since the copy are entered again [5].
 - **Send the wordings to Meta by a command, from the code.** Typed in by
   hand, one went in under the wrong category and its name was held for 30
   days [1]. The admin says when the words at Meta differ from the code's.
@@ -58,3 +62,6 @@ then does only what is missing:
 4. The same week: the page showed the number as added and the callback as
    saved. Reading the account's state through the API showed that the app
    was not subscribed.
+5. The same month: messages went on for every parent until a no, on the day the
+   server got a new backup job. The restored copy would have come up with
+   sending on and the newest noes gone.
