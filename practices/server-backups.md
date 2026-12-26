@@ -40,7 +40,7 @@ Its database is copied from the next night, with nothing set up. Its own part:
    makes a new opening key unless `~/server-backup-key.txt` is there: for
    one key to serve two servers, put the saved key there first.
 4. **A first run:** `systemctl start server-backup`, then
-   `journalctl -u server-backup`: every database is `proved` and `stored`. Then
+   `journalctl -t server-backup`: every database is `proved` and `stored`. Then
    `systemctl enable --now server-backup.timer`.
 5. **The alert:** `server-backup-tell night fail` must bring an email.
 6. **The first practice:** `server-backup/practice.sh`, below.
@@ -108,7 +108,7 @@ Every six months the watcher emails that one is due.
    project's deployment page.
 
 ## What an email means
-On the server: `journalctl -u server-backup -n 50`.
+On the server: `journalctl -t server-backup -n 50`.
 
 | The log says | Do |
 |---|---|
