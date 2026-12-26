@@ -89,6 +89,10 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
   commit it would have refused, and exits 1 if there is one, which is how
   CI runs it. A check that would have refused good work
   is wrong, not strict.
+- **Run a new script test twice in a row on one machine.** A build server
+  starts empty, a laptop does not: images, folders and databases of the
+  run before are still there. The test removes its own at the start, not
+  only at the end [9].
 - **Branch protection is the owner's**, set on the host. An agent files a
   missing one as an issue and never changes it.
   Before a plan relies on a required check, confirm the host offers one
@@ -122,3 +126,7 @@ playbook/hooks/link.sh spec <product folder>...    # or: single <code folder>...
    It came back in a client's 071 (2026-12-17), a fix that left "make the
    check required" to the owner on a free organization; the CI template's
    header now asks the question.
+9. The school's app (2026-12-26): a release script copies the database when
+   the new version's migrations differ from the running one's. Its test
+   passed on the day it was written and failed on the next run, which found
+   its own last images and rightly saw no difference.
