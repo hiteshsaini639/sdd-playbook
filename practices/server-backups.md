@@ -125,10 +125,9 @@ Once mended: `systemctl start server-backup`, not the bare command: only the ser
 tells of a failure.
 
 ## Where these rules came from
-1. The food business's app, 25 Dec 2026: the check first ran as the superuser, as an
-   older project's script did. Code planted in a test copy made itself a superuser, and
-   again when only the live rows were counted with `count(*)`, which runs code kept in
-   an index.
+1. The food business's app, 25 Dec 2026: the check first ran as the superuser. Code
+   planted in a test copy made itself a superuser, and again when only the live rows were
+   counted with `count(*)`, which runs code kept in an index.
 2. The same, 26 Dec 2026: the store's page on keys says that the right to add a file is
    also the right to hide one. Accepted, since the lock holds and the versions show it.
 3. The same, 25 Dec 2026: a copy's code can hold a table and never end. The clean-up
