@@ -79,6 +79,7 @@ grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 - `practices/forced-update.md` — the version gate in version 1, a minimum and a latest, fail open, the release order
 - `practices/public-forms.md` — store first then mail, traps instead of a captcha, an inbox in the admin, and a privacy page checked against the live data
 - `practices/transactional-mail.md` — local logs instead of sending, SMTP not a provider's API, one design readable everywhere
+- `practices/whatsapp-messages.md` — Meta's test number first, the two steps its page does not do, replies before the first customer, a limit of one's own
 - `practices/replacing-paper.md` — keep the paper's shape, fix what it hides, sign-off locks a frozen month
 - `practices/single-source-of-truth.md` — one home per fact; refer by ID, never restate
 - `practices/verification-harness.md` — named checks per repo, test and smoke identities, done = green

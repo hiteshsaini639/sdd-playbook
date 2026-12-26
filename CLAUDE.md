@@ -23,6 +23,7 @@ Read the one practice you need. Do not read all of them.
 | Shipping a mobile app | `practices/forced-update.md` |
 | Building a form anyone can send | `practices/public-forms.md` |
 | Sending mail from the app | `practices/transactional-mail.md` |
+| Sending WhatsApp messages from the app | `practices/whatsapp-messages.md` |
 | Moving a paper sheet into the app | `practices/replacing-paper.md` |
 | Checking a change by hand on a local run | `practices/local-run-check.md` |
 | Handing work to the next session | `practices/session-handoff.md` |

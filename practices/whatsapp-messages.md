@@ -1,0 +1,60 @@
+# WhatsApp messages from the business's own number
+
+This is an app that sends by itself through Meta's WhatsApp Business
+Platform: a receipt, a reminder. Read it before planning one, and again
+before the first real number. Learned on a school's app and a food
+business's app.
+
+## Before it is built
+- **The number is in nobody's WhatsApp app.** What people write back shows
+  only where the app shows it. Build the replies before the first message
+  goes to a customer, or answers are lost.
+- **Ask first, and keep the answer.** Each number has a yes or a no, with
+  who asked and when. One word in the message stops them, and the app acts
+  on it by itself.
+- **Send the wordings to Meta by a command, from the code.** Typed in by
+  hand, one went in under the wrong category and its name was held for 30
+  days [1]. The admin says when the words at Meta differ from the code's.
+- **Give it a limit a month of its own,** which the owner can change beside
+  the count of what went. We found no page of Meta's that says where to set
+  one [2]. Count from the kept messages, those waiting too, and leave
+  answers to people out.
+
+## Meta's test number first
+It needs no payment method and writes only to phones added on its page, so
+the whole way can be tried by the owner before anybody pays or a customer
+hears of it [2]:
+1. a message by a press, and one that goes by itself;
+2. the marks: sent, delivered, read;
+3. a text and a photo back, and an answer to them;
+4. the word that stops the messages.
+
+Before giving the owner the steps, read in the code everything a send asks
+for, and look whether the test account has it. A phone number missing on
+one record would have refused the first try [3].
+
+Wordings are approved for each account, so they are sent again for the real
+number. Settle the words while still on the test number.
+
+## Two steps Meta's page does not do
+A number added and checked on Meta's page still cannot send, and a callback
+saved there does not subscribe the app to the account [4]. Both are done through the
+API, so give the app a command that first shows how the number stands and
+then does only what is missing:
+- **register the number** (`POST /<phone number id>/register`) with a PIN of
+  six digits that the owner chooses and types unseen. Ten wrong tries block
+  it for three days;
+- **subscribe the app to the account** (`POST /<account id>/subscribed_apps`).
+  Meta checks the callback's address and says it is saved whether or not the
+  app is subscribed, so ask for the subscription itself.
+
+## Where these rules came from
+1. The food business's app, 2026: a wording entered as Marketing.
+2. The school's app, 2026-12: the owner asked to try it before using the
+   real number, and asked for a limit on what is spent. The test number
+   answered both the same day.
+3. The same day: the test branch had no phone number, which the reminder's
+   wording names. Found by reading the data before the press.
+4. The same week: the page showed the number as added and the callback as
+   saved. Reading the account's state through the API showed that the app
+   was not subscribed.
