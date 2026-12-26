@@ -5,10 +5,10 @@ keeps it there for 14 days and stores it outside, encrypted and locked. Why one
 job for all: `decisions/ADR-0003-one-backup-job-for-a-server.md`.
 
 ## The choices, and what each costs
-- **A copy counts only once it was restored,** with every table and row. So a
+- **A copy counts only once it was restored,** with every table and row. A
   database the check cannot restore gets no new copy, and is told each night.
 - **The check has no power.** A copy holds its project's own code, and restoring
-  runs it.[1] It needs Postgres 16 or later, and two things fail it (What an email
+  runs it.[1] It needs Postgres 16 or later, and three things fail it (What an email
   means).
 - **Nobody can change or delete an outside copy while its lock lasts,** the owner and
   a thief with their login included. So what a person had deleted lives on until the
@@ -16,9 +16,9 @@ job for all: `decisions/ADR-0003-one-backup-job-for-a-server.md`.
 - **The server's key only adds copies.** It cannot read, list, change or delete
   one. It can hide one, and no narrower key exists[2] (Fetching a copy from the store).
 - **One key opens every copy,** and only the owner has it, in a password manager
-  and on paper. Lose it, and every outside copy is lost.
-- **Limits.** A copy has 10 minutes,[3] and 5 GB: the store takes no more in one upload,
-  which the job holds in the server's memory. Past either it fails and is told.
+  and on paper. Lose it, and all of them are lost.
+- **Limits.** A copy has 10 minutes,[3] and 5 GB: the most the store takes in one
+  upload, held in the server's memory. Past either it fails and is told.
 
 ## A new project
 Its database is copied from the next night, with nothing set up. Its own part:
@@ -38,8 +38,7 @@ Its database is copied from the next night, with nothing set up. Its own part:
 3. **The store.** The owner runs `server-backup/setup.py` in a terminal of their own
    computer, with a root login to the server. It prints the region: the right one? It
    makes a new opening key unless `~/server-backup-key.txt` is there: for
-   one key to serve two servers, put the saved key there first. Its test file stays
-   until its lock ends.
+   one key to serve two servers, put the saved key there first.
 4. **A first run:** `systemctl start server-backup`, then
    `journalctl -u server-backup`: every database is `proved` and `stored`. Then
    `systemctl enable --now server-backup.timer`.
@@ -65,7 +64,7 @@ pg_restore --exit-on-error --no-owner --no-privileges -h localhost -U app -d app
 - A copy holds no login, password or grant on the database itself.
 - Before the app starts, end what waits in the copy, or it happens twice: messages to
   send, old sign-ins. Then repeat by hand what was done since: people switched off,
-  data deleted on request. Each project keeps its own list.
+  data deleted. Each project keeps its own list.
 - Leave `app_damaged` out by name, or it is copied each night too.
 
 **On a new server.** Install Postgres, the same version or later, and make the
@@ -100,8 +99,8 @@ both until its lock ends:
 ## The practice
 Every six months the watcher emails that one is due.
 1. Fetch last night's copy of any project.
-2. Take the key from the password manager, so that the saved one is tried, and not
-   the set-up's file: `(umask 077; cat > /dev/shm/key)`, paste its line, Enter, Ctrl-D.
+2. Take the key from the password manager, to try the saved one:
+   `(umask 077; cat > /dev/shm/key)`, paste its line, Enter, Ctrl-D.
 3. `server-backup/practice.sh <copy> /dev/shm/key <server>` restores it in memory,
    with no network, prints its tables and rows, and gives the command for the night's
    own line. Say yes only if they are the same: it then tells the watcher.
@@ -114,15 +113,16 @@ On the server: `journalctl -u server-backup -n 50`.
 | The log says | Do |
 |---|---|
 | nothing that night | The server or the timer was off: `systemctl list-timers server-backup.timer` |
-| `did not get the signal` | The copies are good; the watcher was not reached |
+| `did not get the signal` | The copies are good, the watcher was not reached |
 | `not stored, try 5 of 5` | The line says why. The copy on the server is good |
 | `no longer there` | Bring the database back, or leave it out by name |
-| `does not restore`, nothing named | Most likely an extension only a superuser may load.[4] Do without it, or, if you trust its code, add `trusted = true` to `/usr/share/postgresql/<version>/extension/<name>.control`, again after each upgrade |
+| `stopped at: the extension` | Only a superuser may load it.[4] Do without it, or, if you trust its code, add `trusted = true` to `/usr/share/postgresql/<version>/extension/<name>.control`, again after each upgrade |
+| `does not restore`, anything else | The project's own code fails in an index or a check, often by naming a table without its schema[4] |
 | `has 40 rows, its copy 4` | If it comes back: forced row-level security.[4] `alter table … no force row level security`, the app signing in as another login than the owner |
 | `given up` | Stuck, or too large |
 
 Once mended: `systemctl start server-backup`, not the bare command: only the service
-tells of a failure (`practices/unattended-job-alerts.md`).
+tells of a failure.
 
 ## Where these rules came from
 1. The food business's app, 25 Dec 2026: the check first ran as the superuser, as an
@@ -133,5 +133,6 @@ tells of a failure (`practices/unattended-job-alerts.md`).
    also the right to hide one. Accepted, since the lock holds and the versions show it.
 3. The same, 25 Dec 2026: a copy's code can hold a table and never end. The clean-up
    then waited for ever too, until it ended those sessions first.
-4. The same, 26 Dec 2026: both tried in a throwaway Postgres 16, the failure and the
-   way out.
+4. The same, 26 Dec 2026: each tried in a throwaway Postgres 16, the failure and the
+   way out. The job names an extension only if the server has it: planted code had put a
+   row into the log in words like Postgres's own.

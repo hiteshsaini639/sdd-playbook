@@ -41,11 +41,11 @@ SQL
 }
 make_check() {
   drop_check  # left by a run that was cut off
-  # A copy's code can change this role's own settings for the next one. "terse" keeps the row
-  # a restore stopped at out of Postgres's log.
+  # A copy's code can change this role's own settings for the next one. "panic" keeps the row
+  # a restore stopped at out of Postgres's log: an error's own words can hold it.
   sql <<'SQL'
 alter role :"check" reset all;
-alter role :"check" set log_error_verbosity = terse;
+alter role :"check" set log_min_messages = panic;
 create database :"check" owner :"check" template template0;
 revoke all on database :"check" from public;
 SQL
@@ -91,11 +91,15 @@ compare() {  # <database> <its counts> <its copy's>
 }
 
 restore() {  # <database>: the copy on its input, into the check's own database
-  local said at
+  local said at name
   make_check
-  # What it says can hold a row, so only the object it stopped at is told.
+  # What it says can hold a row, in any words the copy's code chose. So only the object it stopped
+  # at is told: a table by pg_restore's own start of the first line, an extension if this server has it.
   if ! said=$(as "$check" pg_restore --exit-on-error --no-owner --no-privileges -d "$check" 2>&1); then
-    at=$(sed -nE 's/^pg_restore: from TOC entry [0-9]+; [0-9]+ [0-9]+ //p; s/^pg_restore: error: COPY failed for table ("[^"]+").*/the rows of \1/p' <<< "$said" | head -n 1 | tr -cd '[:print:]')
+    said=$(head -n 1 <<< "$said")
+    at=$(sed -nE 's/^pg_restore: error: COPY failed for table ("[^"]+").*/the rows of \1/p' <<< "$said" | tr -cd '[:print:]')
+    name=$(sed -nE 's/^pg_restore: error: could not execute query: ERROR: +permission denied to create extension "(.+)"$/\1/p' <<< "$said")
+    [ -z "$name" ] || at=$(sql -v name="$name" <<< "select 'the extension ' || name from pg_available_extensions where name = :'name'") || true
     echo "$1: the copy does not restore${at:+, stopped at: $at}"
     exit 1
   fi
@@ -163,7 +167,7 @@ copies_of() { ls "$copies/$1" | sed -nE "/^$1-[0-9]{8}T[0-9]{6}Z(-before-release
 store() {  # <database>
   local file sealed
   . /etc/server-backup/settings
-  file=$(copies_of "$1" | grep -v before-release | tail -n 1)
+  file=$(copies_of "$1" | grep -v 'Z-before-release\.dump$' | tail -n 1)
   sealed=$(mktemp -t server-backup.XXXXXX)
   trap "rm -f '$sealed'" EXIT
   age -r "${RECIPIENT:?is not in the settings}" < "$copies/$1/$file" > "$sealed"

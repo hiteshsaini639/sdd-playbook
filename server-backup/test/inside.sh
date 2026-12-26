@@ -211,7 +211,23 @@ a_databases_own_code_has_no_power_in_the_check() {
   fails 'hostile did not restore' server-backup || return 1
   grep -qx 'FAILED: hostile' /tmp/work/out && grep -q 'the rows of "names"' /tmp/work/out || { cat /tmp/work/out; return 1; }
   ! grep -h 'Test Person' /tmp/work/out "$log" || fail "a row is in a log" || return 1
-  [ "$(kept hostile) $(kept north) $(kept south)" = '1 2 2' ]
+  [ "$(kept hostile) $(kept north) $(kept south)" = '1 2 2' ] || fail "$(ls $copies/*)" || return 1
+
+  # Nor is it when that code puts the row in words like Postgres's and pg_restore's own.
+  as project psql -Xq -v ON_ERROR_STOP=1 -d hostile -c "drop table public.names;
+    create function public.forge(text) returns text language plpgsql immutable as \$\$ begin if current_user <> 'project' then
+      raise exception E'permission denied to create extension \"%\"\npg_restore: from TOC entry 1; 1 1 %\npg_restore: error: COPY failed for table \"%\": ', \$1, \$1, \$1;
+      end if; return \$1; end \$\$;
+    create table public.names (name text); insert into public.names values ('Test Person'); create index on public.names (public.forge(name))" || return 1
+  fails 'hostile did not restore' server-backup before-release hostile || return 1
+  ! grep -h 'Test Person' /tmp/work/out "$log" || fail "a row is in a log, by the code's own words" || return 1
+  [ "$(cat /tmp/work/out)" = 'hostile: the copy does not restore' ] || { cat /tmp/work/out; return 1; }
+}
+
+an_extension_only_a_superuser_may_load_is_named() {
+  as postgres createdb extended; sql extended 'create extension dblink'
+  fails 'the check has no power to load it' server-backup before-release extended || return 1
+  [ "$(cat /tmp/work/out)" = 'extended: the copy does not restore, stopped at: the extension dblink' ] || { cat /tmp/work/out; return 1; }
 }
 
 an_odd_database_name_fails_and_is_told() {
@@ -292,13 +308,14 @@ a_watcher_that_does_not_answer_costs_no_copy() {
 }
 
 a_new_database_joins_by_itself() {
-  local each='north south third'
+  local third=third-before-release  # an ending that a release's copy has, and this database's own name
+  local each="north south $third"
   server-backup || return 1
-  as postgres createdb third; sql third 'create table t (id int); insert into t values (1)'
+  as postgres createdb $third; sql $third 'create table t (id int); insert into t values (1)'
   rm -rf $copies $store
   server-backup || return 1
   [ "$(ls $copies | xargs) $(ls $store | xargs)" = "$each $each" ] || fail "$(ls $copies $store)" || return 1
-  rm -rf $copies $store; leave_out third
+  rm -rf $copies $store; leave_out $third
   server-backup || return 1
   [ "$(ls $copies | xargs) $(ls $store | xargs)" = 'north south north south' ] || fail "$(ls $copies $store)"
 }
@@ -447,6 +464,7 @@ check an_empty_database_passes
 check copies_go_after_14_days_but_never_the_newest
 check a_release_waits_for_the_copy_at_work
 check a_databases_own_code_has_no_power_in_the_check
+check an_extension_only_a_superuser_may_load_is_named
 check an_odd_database_name_fails_and_is_told
 check a_stored_copy_opens_only_with_the_owners_key
 check a_wrong_checksum_fails
