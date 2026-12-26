@@ -109,3 +109,8 @@ is still being proven (2026-11-24).
 Write down what these alerts do not cover — usually the service itself
 being down between runs, which needs an uptime monitor — so nobody assumes
 a quiet channel means more than it does.
+
+## Retire it with what only it cleaned up
+A job switched off no longer removes its own old files. Before it goes, list them and set a date
+to delete them: a backup job's last copies outlive the days a privacy page promises. (the
+school's app, 26 Dec 2026: only the job itself had ever removed them.)
