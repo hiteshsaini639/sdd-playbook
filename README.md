@@ -90,6 +90,8 @@ grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 - `practices/session-handoff.md` — a prompt file for the next session, taken once and deleted
 - `practices/side-sessions.md` — a second session on the same machine, without breaking the first
 - `practices/project-files.md` — one files folder beside each project, one index for the machine; nothing loose in the home folder
+- `practices/production-setup.md` — the list before the first real user: the server closed, deploys, backups, error mails, watchers, renewals, each with what counts as done
+- `practices/error-mails.md` — production's errors read from the server's own log: an alert for a new kind, a digest each morning, and what happens to each
 - `practices/unattended-job-alerts.md` — a scheduled job proves its output; alerts for failed, never ran, machine down
 - `practices/server-backups.md` — every database of a server copied, proved, stored outside and locked by one job: the choices, a new project, a new server, a restore, a hidden copy, what each email means
 - `practices/production-deploys.md` — keep the running version by a tag, wait for healthy, go back by itself; the rollback run locally before it is needed; the hosting plan read before a release day

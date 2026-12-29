@@ -63,7 +63,8 @@ the person who pays, a month ahead. Nothing on a switched-off server can
 send the alarm: a check from outside it does
 (`unattended-job-alerts.md` → A check-in, watched from elsewhere). A plan
 expired on one release day, and production was down for over seven hours
-(the health app, 23 Dec 2026; `verification-harness.md`, story 15).
+(the health app, 23 Dec 2026; `verification-harness.md`, story 15). What to set up
+once, so that no release day has to find it: `production-setup.md` → Renewals.
 
 ## Where these rules came from
 1. A school's app, 22 Dec 2026: the first script noted the running image's id

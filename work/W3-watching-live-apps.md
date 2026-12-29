@@ -9,7 +9,12 @@ covers the service itself.
   mobile app's crashes, and whether it is up, checked from outside the
   machine.
 - A machine cannot report its own outage. Probe the health endpoints
-  from somewhere else.
+  from somewhere else. The health app does since Dec 2026, every 5 minutes, with a free
+  hosted watcher: its test server, stopped for five minutes, brought a mail
+  and a phone alert.
+- Such a watcher can miss a parked domain: it sent nothing for about 100
+  minutes on 26 Dec 2026, and why isn't known (`production-setup.md` →
+  Renewals).
 - Each client error carries its build version, so a fix can be confirmed
   release by release.
 - One operations page in the admin area shows the state of every job. It

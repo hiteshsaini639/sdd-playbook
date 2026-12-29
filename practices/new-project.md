@@ -40,6 +40,9 @@ If it will share a server that has the nightly backup job, its database joins
 by itself. Its privacy page has to name the company that stores the copies
 (`server-backups.md` → A new project).
 
+Before the first production release, go through `production-setup.md`: the
+server, backups, error mails, watchers and renewals.
+
 Each product repo gets a **Checks** section in its own `CLAUDE.md`
 (`verification-harness.md`), committed there, and a port table and one-command
 start (`local-dev.md`).
