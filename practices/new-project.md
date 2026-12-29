@@ -12,6 +12,8 @@ git submodule add <playbook remote> playbook
 ```
 `.gitignore`: each product repo folder, and `prompts/*` with
 `!prompts/README.md`. Clone the product repos inside it, as their folders.
+Beside it, `<product>-files/` with its README, and a row in the machine's
+index (`project-files.md`).
 
 ## 2. The files the skills expect
 | Path | From |
@@ -33,6 +35,10 @@ git submodule add <playbook remote> playbook
 Among the first decisions in `specs/roadmap.md`: where AI helps the
 product's users (`ai-features.md` → Look for it in every feature), so the
 first features plan the seam instead of adding it later.
+
+If it will share a server that has the nightly backup job, its database joins
+by itself. Its privacy page has to name the company that stores the copies
+(`server-backups.md` → A new project).
 
 Each product repo gets a **Checks** section in its own `CLAUDE.md`
 (`verification-harness.md`), committed there, and a port table and one-command

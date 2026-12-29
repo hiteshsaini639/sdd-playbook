@@ -15,17 +15,16 @@ draft, a translation, a search by meaning. Each spec looks for one
 1. **A free model on our own machine** when the job is one narrow thing:
    read, cut out, transcribe, translate, tag, find (`local-models.md`). No
    cost per call, and the files stay on the server.
-2. **Claude, through the seam below**, when the job needs judgement or
-   writing: a plan, a reply, what a person meant.
+2. **Claude, through the seam below**, for judgement or writing: a plan,
+   a reply, what a person meant.
 3. **Both**, when a job has both halves: the local model turns the photo
-   or the recording into text, and Claude judges the text, for a fraction
-   of the cost.
+   or recording into text, and Claude judges it, for a fraction of the
+   cost.
 
 A local model in the app keeps every rule below, with its own seam and a
 stand-in in the tests. It records the time a call took in place of tokens.
 
 ## Pick the shape first
-Two shapes:
 
 | | Answer only | Agent |
 |---|---|---|
@@ -36,8 +35,8 @@ Two shapes:
 | Tests | a stand-in gives fixed answers; every path is tested | the skill is not unit-testable; bound it instead |
 
 Default to **answer only**. Take the agent only when the job needs tools,
-and bound it (below). A job that looks like an agent's
-is often an answer plus a little code: the AI returns "add this expense,
+and bound it (below). What looks like an agent's job is often an answer
+plus code: the AI returns "add this expense,
 void that one" as data, and the app writes them through its own checks.
 
 ## Rules for both
@@ -53,25 +52,25 @@ void that one" as data, and the app writes them through its own checks.
    the user's text is data. They also say **who will read the answer**,
    and what it must not repeat where they may not see all that was sent. The
    person who accepts looks for it too. [2]
-4. **A person accepts** (answer only). The accept runs as that person,
-   through the same checks as typing it by hand, and what it
+4. **A person accepts** (answer only) the draft they read, by its version
+   (`api-surfaces.md` → Acting on what the page shows). The accept runs as
+   that person, through the same checks as typing it by hand, and what it
    creates says it came from an AI.
 5. **Recorded and limited.** Each call records who asked, for what, the
    outcome, the model and the tokens. Each feature has a daily limit per
    tenant.
 6. **No sign-in, no feature, no failure.** Without the setting the app
    starts and the feature is off. The real service is installed at start-up
-   (`main`) only, never in what the tests boot, so a test can only reach a
+   (`main`) only, never in what the tests boot, so a test only reaches a
    stand-in. The model's name is a setting with a default in code.
 7. **A failure is a kind, never the provider's text:** `timeout`,
    `unavailable`, `plan_limit`, `declined`, `unusable`, each with a sentence
    and Try again. The provider's output can echo the sign-in, so it never
    leaves the seam.
 8. **Long calls run in the background.** The request stores a `working`
-   row and answers at once; the work runs under
-   a timeout; the page reads the row every few seconds until it
-   ends. A row still `working` after a few minutes (the server
-   restarted mid-call) is failed the next time it is read.
+   row and answers at once; the work runs under a timeout; the page reads
+   the row every few seconds. A row still `working` after a few minutes
+   (the server restarted mid-call) is failed when next read.
 
 ## Answer only: the CLI as a child that can only answer
 ```ts

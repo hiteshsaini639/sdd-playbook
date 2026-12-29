@@ -9,7 +9,8 @@ local database, global settings.
 ## Rules for the side session
 - **Its own checkout.** A `git worktree` for any repo the other session
   has checked out, product repos and the spec repo alike. Never switch
-  the branch of a shared checkout. A new worktree has none of the
+  the branch of a shared checkout. Where it goes: `project-files.md`.
+  A new worktree has none of the
   checkout's untracked setup: before its first commit or check, read the
   project's checks file for what to link or copy in (`node_modules`, a
   hooks helper such as husky 8's `.husky/_/`, a local env file). (the records app,
@@ -76,6 +77,11 @@ agent must remember does not stop this. The test command itself does.
 - **One lock per run.** The root command takes it and passes it down (an
   environment variable), so the packages it runs in turn do not wait on
   their own parent. A package run alone takes it itself.
+- **A file run by hand is a run too.** A single test file started past the
+  test command takes no lock, so two at once on one database fail each
+  other, in one session as in two. Run one file per database at a time, or
+  have the tests' shared set-up take the lock. (24 Dec 2026: two of one
+  package's files, started together by hand, failed on sound code.)
 - **Every test file has a time limit.** A run that still meets trouble
   fails in minutes, naming the file, instead of hanging.
 - A test database per checkout removes the wait altogether, at the cost

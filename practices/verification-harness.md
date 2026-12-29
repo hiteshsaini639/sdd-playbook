@@ -19,7 +19,7 @@ person sees or two surfaces share. When it runs, who it runs as, and what it
 records: `local-run-check.md`.
 
 Task `Verify:` lines name these tiers ("fast, then full") and add only what
-is specific to the task. The commands themselves live in the repo, where they
+is specific to the task. The commands live in the repo, where they
 change (`single-source-of-truth.md`).
 
 Checks run cheapest first, at the priority and pace the machine's row
@@ -47,8 +47,8 @@ issue ID. Agents skip past it instead of rediscovering it. The list is meant
 to shrink: every entry is an open issue.
 
 A known red is fixed before a release build, never carried into one. A
-build server that runs the tests before it builds stops on it, even when a
-local build of the same commit, which runs none, went through. [3]
+build server that tests before it builds stops on it, though a local build,
+which runs none, went through. [3]
 
 ## CI before a merge
 One green CI run of the required checks is enough to merge. A run is
@@ -56,24 +56,22 @@ repeated only when an acceptance criterion names repeated runs, or the
 owner agrees: each one is minutes of someone waiting. A test that passes
 only sometimes is an issue to file, not a reason to rerun until green.
 
-A release branch cut from an older point lacks `main`'s later test
-fixes. When its run is
-red on such a test alone, one whose issue is fixed on `main`, the red is
-that old flake: one rerun at the owner's word, no new issue. [4]
+An older branch, such as a release branch cut from `production`, lacks the
+test fixes `main` gained since. When its run is red only on a test whose
+issue is fixed on `main`, rerun it once at the owner's word, open no new
+issue, and name it in the release's record. [4]
 
 When two pull requests in one repo both change `.github/workflows/`,
-a `gh` login without GitHub's `workflow` permission is refused the
-second merge ("refusing to allow an OAuth App to create or update
-workflow"). Merge the default branch into the
-second branch first and push that (git, not the API). Its run then
-tests both together. [5]
+the one merged second makes a workflow file neither branch holds. A
+`gh` login without GitHub's `workflow` permission is refused that merge
+("refusing to allow an OAuth App to create or update workflow"). Merge the default branch into the
+second branch first and push that (git, not the API). [5]
 
 ## A test waits on the event, not the clock
 When writing a test that waits for something (a page loaded, a dialog
 closed, a request answered), wait on that thing itself, with the runner's
 own limit as the only clock. Never a short fixed wait, nor the library's
-default, that passed on an idle machine: a loaded one misses it, and the
-next test fails on what was left behind. A fourth failure of this kind makes it a check
+default: a loaded machine misses it, and the next test fails on what was left behind. A fourth failure of this kind makes it a check
 (`machine-checks.md`). [6] A test of how long something takes sets its
 limit from the user's budget, not the workstation's time: CI's runner is
 slower. [13]
@@ -90,44 +88,44 @@ Nor may chance decide. Look for forbidden letters only in a file's text:
 compressed bytes spell any three sometimes. For "still used within 15
 seconds", move the answer's own time. A test that
 spoils a value checks it changed: one letter in 64 was already `A`.
-[15] [17]
+[17] [19]
 
 Nor the calendar: a test's written "tomorrow" arrives. Run the suite
-with `Date` months ahead. [16]
+with `Date` months ahead. [18]
 
 ## Tests run in one time zone everywhere
 When setting up a repo's test scripts, pin the time zone they run in (`TZ`),
 the same on every workstation and in CI. A page that shows a time in the
 viewer's zone gives a different date at 04:00 in Kolkata than at 22:30 UTC, so
-a test that reads it fails only in CI. [8]
+a test that reads it passes where it was written and fails only in CI. [8]
 
 ## Scripts are tested on the server's tools
 When a test image or container runs scripts that will run on a server, give
 it the server's version of every tool those scripts call, not only of the one
-known to differ. A base image brings its own release's tools, and a newer
-release of the same tool can behave differently. Write the server's OS release
-and tool versions where the deploy is described, and have the image's build
+known to differ. Write the server's OS release and tool versions where the deploy is described, and have the image's build
 fail when a version is not the server's. [9]
+
+## A stand-in refuses what the real service refuses
+Before a test stands something in for an outside service, list the fields each
+call takes from that service's own page, and refuse any other. One kinder than
+the real one stays green until the first real use. [16]
 
 ## A form test saves the way a person does
 When testing a form whose boxes check what was typed only once they are left
 (on blur), also save without leaving the box: type, then press Enter in it, or
-press Save straight away. Enter, and a phone keyboard's Go, send the form with
-the focus still in the box, and a test helper's click on Save does not take it
-off either, so a test that leaves every box before saving never sees what a
-person sees. [10]
+press Save straight away. Enter, a phone keyboard's Go and a test helper's
+click on Save all send the form with the focus still in the box. [10]
 
 ## A check on a deployed environment gets no answer
-When a smoke or a check after a deploy times out with no answer at all,
-not an error status, read the host's kernel log for that minute before
-blaming the check or the release. A virtual machine its host stops
-running freezes everything on it, and its kernel says so afterwards (an
-RCU stall, "rcu_sched kthread starved"). Then the check was right, the
-release is not at fault, and the host is the issue. [11]
+When a check after a deploy times out with no answer at all, not an error
+status, look at the host before blaming the check or the release.
+- Still silent, SSH too: open the hosting account. Its status page never
+  shows one unpaid plan; the server's own page does. [15]
+- Answering again: read the kernel log for that minute. A virtual machine
+  its host froze says so (an RCU stall, "rcu_sched kthread starved"). [11]
 
 ## Known vulnerabilities in what ships
-Tests prove the code does what it should; they say nothing of the
-libraries under it. At each release, list what ships (a Software Bill of
+Tests say nothing of the libraries under the code. At each release, list what ships (a Software Bill of
 Materials: each surface's resolved dependencies, without test and build
 tools) and read every component against OSV (osv.dev; only names and
 versions are sent). Each high or critical finding is an issue before the
@@ -149,8 +147,8 @@ The fixture seeds only in-memory or throwaway test databases.
 Smoke checks that need a login use a dedicated **smoke account per role**:
 - on non-production environments only;
 - holding no real user data, and able to reach none;
-- with credentials kept where the environment's other secrets are kept,
-  never in git, never in a doc;
+- with credentials kept where the environment's other secrets are, never in
+  git or a doc;
 - rotated whenever those secrets are.
 
 Production smoke checks use unauthenticated endpoints (health, public
@@ -200,6 +198,13 @@ standing breach.
     (#60, 19 Dec 2026). Set to 250 ms.
 14. FruitFitz 037/T9 (Dec 2026): a poll cleared under mocked timers kept its
     real interval, and the test run hung.
-15. A school's back office (23 Dec 2026): both, on one slow run, stopped a release.
-16. The same, 24 Dec 2026.
-17. The same, 24 Dec 2026.
+15. The health app, 23 Dec 2026: the server went silent a minute after a
+   release's web deploy. The session recorded a freeze, as in 11; the
+   hosting plan had expired that day and the provider had switched the
+   server off, for over seven hours.
+16. The backup job's set-up, 26 Dec 2026: it sent the account's ID with every
+    call to the store. The stand-in checked three calls of nine; the store
+    refused two others on the owner's first run.
+17. A school's back office (23 Dec 2026): both, on one slow run, stopped a release.
+18. The same, 24 Dec 2026.
+19. The same, 24 Dec 2026.

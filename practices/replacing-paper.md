@@ -40,3 +40,14 @@ shop's back office that moved its monthly paper sheets onto tablets.
   (FruitFitz 018/A2, I88, 28 Nov 2026).
 - Let the first sheet set the pattern the others reuse: a list someone
   edits, a day to fill in, and a month to sign and print.
+- **A line that must be on every printed page** (a test mark, a name,
+  "draft") goes in a table header: lay the sheet out as a table and give
+  the line `display: table-header-group; break-inside: avoid`. The browser
+  repeats it at the head of each page. Two other ways look right and are
+  not: `position: fixed` in the page's margin missed a page, and `@page`
+  margin boxes do not print in Firefox. Test the PDF, not the screen: print
+  a sheet long enough for two pages, read each page's text, and count the
+  pages with and without the line, since the line can push a full sheet
+  onto one more. (24 Dec 2026: a shop's back office marked only the first
+  page of a test account's month sheet. The method was tried in Chrome 158
+  and Firefox 162, not in Safari.)

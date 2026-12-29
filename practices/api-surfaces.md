@@ -62,6 +62,15 @@ field-level detail on validation, written so a form can show it as is:
 
 A 500 that a person can cause by typing is a missing validation, and that is a bug.
 
+**What the server will not keep, it refuses.** A field it does not know, a
+list where one value belongs, or a body that is itself a list is answered
+400 or 422, naming the field, never dropped. Dropped, the edit answers 200
+and the person believes it was saved. Try each write route with an unknown
+field, `["x"]` in a text box, `[]` in the same box, and a list as the whole
+body. The empty list is the one that slips through: most "is it blank"
+helpers say yes to it. (24 Dec 2026: a shop's back office needed three
+passes, the last in review, to find every place that dropped one.)
+
 ## Rate limits
 Login, password reset and every anonymous write are limited by IP **and** by
 identifier. Write down where the counter lives: an in-process counter is
@@ -95,7 +104,10 @@ month's plan") acts on whatever is there by then, which nobody has read. The
 id alone is not enough where the thing can be edited in place: send a version
 that covers its content. (22 Dec 2026: a shop's back office approved, from a
 tablet left open, a draft made since on the PC. Two older features had the
-same fault.)
+same fault.) A digest of the id and the content, made when the row is read,
+is such a version and needs nothing stored. Check it under the row's own
+lock, and hold it with a test that changes each field in turn: a field left
+out of the digest shows no other way.
 
 ## Health
 `/healthz` sits outside the versioned surface and **queries the database**.
