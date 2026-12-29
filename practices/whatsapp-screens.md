@@ -1,8 +1,7 @@
 # WhatsApp in the app: the screens, and what makes them easy
 
-The screens that go with `whatsapp-messages.md`. All were built and
-used on the school's app, but for two parts of the log (7): its filters, which
-the food business's app has, and its count, not built yet (2026-12-29).
+The screens that go with `whatsapp-messages.md`, all of them live on the
+school's app (the log since 2026-12-30).
 
 **The aim:** staff never wonder whether a message went. Each place that could
 send one says what will happen, what did happen, and what to do if it failed,
@@ -85,7 +84,10 @@ One line for each message we sent: when and by whom, or "by itself"; the person 
 what it is, linked to its payment; the state with its time, or why not; and,
 opened, the words as sent.
 - **Filters:** message, person or number, state, from, until. They stay when
-  the user opens something and comes back. What is typed is in no web log.
+  the user opens something and comes back: keep them in the browser's history
+  entry (`history.replaceState`), not in the address, which browsers list and
+  servers log. Keep the api's query out of the web log too. A new visit
+  starts clean.
 - **"Not sent" is one choice,** whoever refused it.
 - **A count in the menu of those that failed,** so that nobody has to go
   looking, with "Mark as seen". Leave out what somebody chose: a no, or

@@ -66,6 +66,12 @@ commands with their memory caps.
   the machine's (accounts, paths) stays in memory or the project.
 - **Another project's ADRs, ids and history.** Its rules arrive here only
   as practices or `playbook/decisions/`, made generic.
+- **The tests a copied file relies on, unless you bring them.** On copying
+  code from another project, search it for the names of tests and copy or
+  write each in the same change: a comment that names a guard reads as proof
+  that there is one. (30 Dec 2026: the school's menu file said a test kept it
+  in step with its screens. The test had stayed behind in the project it came
+  from, and was missed only when a screen was added.)
 
 ## Done when
 `/sdd-spec <first feature>` runs to its ambiguity test without asking
