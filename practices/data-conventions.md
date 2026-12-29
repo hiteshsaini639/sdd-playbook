@@ -60,6 +60,16 @@ Choices every table makes the same way, so nobody chooses them per table.
   and goes on. Every test then looks for the fault. (23 Dec 2026: a day
   after this rule was written, a helper that reads was called without the
   transaction's client. The suite passed; the review's 14 at once hung.)
+- **Only a request that has saved nothing may give up waiting for a
+  connection.** When you set a limit on that wait (a "busy, try again" answer
+  is better than silence), ask what each waiter has done already. After a save,
+  "try again" makes a second record. After an outside service took the message
+  or gave its answer, giving up sends it twice or throws it away. So those, and
+  work no one is waiting for, go on waiting. One flag for each request, set by
+  its first write, decides it in one place. Then look at how each client reads
+  the new answer: a sign-in page may take any refusal for a wrong password, and
+  a token's renewal for an ended session. (30 Dec 2026: a shop's back office
+  added the limit with every test green; a review found all five.)
 - **A check made on a read taken before the transaction is no check.** When a
   save decides from the row it changes (who may change it, what it was), lock
   the row inside the transaction, read it again, and decide and write from

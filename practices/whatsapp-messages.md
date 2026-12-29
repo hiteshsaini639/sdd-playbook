@@ -40,7 +40,8 @@ features/conversations/}`, its two commands beside them, and
   days [1]. Changed words get a new name (`…_2`).
 - **Give it a limit a month of its own,** which the owner can change. We
   found no page of Meta's that says where to set one [2]. Count from the kept
-  messages, those waiting too, and leave answers to people out.
+  messages, those waiting too, and leave answers to people out: those have
+  1,000 free a month for each number, and are charged past it (Oct 2026).
 - **Everything ships switched off,** and one press switches it on. What was
   saved before that press sends nothing.
 
@@ -60,6 +61,14 @@ features/conversations/}`, its two commands beside them, and
 6. **Meta's reports move it on:** sent, arrived, read, failed. They come in
    any order and more than once, so a state never goes back, and one can be
    here before the row holds Meta's id: look again after a moment.
+
+**Meta's 200 means taken, not delivered.** Before you say a message works,
+read its last state in the app's own table, not the reply to the send nor a
+line that says Meta called back. One can still end as failed with 131049, "healthy
+ecosystem engagement": Meta counts that template as Marketing, and the person
+has had many lately from any business. Reword it plainly (what happened, no
+greeting that sells), send it in as Utility under a new name, and show in the
+settings what Meta bills each template as, since Meta changes it by itself [4].
 
 One place in the code says why a message may not go. The button, the loop
 and the screens all ask it.
@@ -102,3 +111,6 @@ messages as a test. **(E)** The real number, the same try, then the switch.
 3. The same month: messages went on for every parent until a no, on the day the
    server got a new backup job. The restored copy would have come up with
    sending on and the newest noes gone.
+4. The food business's app, 2026-12: Meta had put three of its six wordings,
+   sent in as Utility, under Marketing, and refused three messages to one
+   person. One refusal was read as a delivery, from a callback in the web log.
