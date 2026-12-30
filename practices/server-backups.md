@@ -41,10 +41,10 @@ Its database is copied from the next night. Its own part:
 4. **A first run:** `systemctl start server-backup`, then
    `journalctl -t server-backup`: every database is `proved` and `stored`. Then
    `systemctl enable --now server-backup.timer`.
-5. **The alerts:** `server-backup-tell night fail` must bring an email. Then send
+5. **The alerts:** `server-backup-tell night fail` must bring an email. Send
    `server-backup-tell night` and `server-backup-tell practice` (a check never signalled
-   stays silent), shorten both checks' times to minutes until both email, put the times
-   back and send both again.
+   stays silent). Shorten both checks' times to minutes, send both,[5] wait
+   until both email. Put the times back, send both.
 6. **The first practice:** `server-backup/practice.sh`, below.
 
 ## Leaving a database out
@@ -141,3 +141,6 @@ Once mended: `systemctl start server-backup`: only the service tells of a failur
 4. The same, 26 Dec 2026: each tried in a throwaway Postgres 16, the failure and the
    way out. The job names an extension only if the server has it: planted code had put a
    row into the log in words like Postgres's own.
+5. The health app, 26 Dec 2026: with the times cut and nothing sent, no email came. If
+   new times make a check late at once, healthchecks.io marks it down as they are saved
+   and tells nobody (its `update_timeout`). It must go late by itself.
