@@ -107,7 +107,7 @@ grows, below). Run `tests/run.sh` before a commit, and open a pull request.
 - `practices/local-dev.md` — one command, fixed ports that fail rather than move, one env list
 - `practices/glossary.md` — `CONTEXT.md`: what a word means here, and nothing else
 - `practices/parked-work.md` — anything parked mid-task becomes a W file before work continues
-- `practices/account-label.md` — every session names the account it runs on, above the prompt
+- `practices/account-label.md` — every session names the account it runs on, above the prompt; which account has the login or connector a job needs, read before asking the owner to sign in
 - `practices/machines.md` — the laptop keeps working shut on charger; pop-ups and fixed workspaces for many sessions; a spare machine only for one-off work started by hand
 - `practices/ai-features.md` — look for it in every feature; a free local model for a narrow job, Claude for judgement; answer only or agent; one seam; the Claude CLI as a child that can only answer; the token
 - `practices/ai-evals.md` — an eval set per AI step: properties, not exact answers; run before a model or prompt changes, never in the commit check

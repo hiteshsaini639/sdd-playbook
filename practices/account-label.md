@@ -77,6 +77,29 @@ emptiest in bold behind an arrow. Nobody works it out by hand.
   across is a handoff note (`session-handoff.md`) and a fresh session on
   the account `claude-pick` names.
 
+## Which account reaches a site or a file
+Each account has its own connectors, and its own browser profile with its
+own sign-ins. So "I have no access" is true of one account, not of the
+machine.
+
+- **The user-level `CLAUDE.md` holds one table:** each account, its
+  browser profile, the logins seen there, and what its connectors can
+  write. Every session has read it before it starts.
+- **Read the table before opening a browser or a connector,** and before
+  telling the owner that access is missing. When another account has the
+  login, a headless child of that account does the job, allowed only the
+  tools it needs (Claude in Chrome comes with `--chrome`).
+- **Ask the owner to sign in only when no row has the login.**
+- **A login found or missing is written into the table the same day,**
+  with its date: sign-ins end.
+
+Learned when a session looked for an analytics account in its own browser
+profile, found three sign-up pages and asked the owner to sign in. Another
+account's profile had been signed in all along. Two days before, the same
+owner had stopped a session from reading a mailbox through the browser,
+since another account had a connector for it. The lesson written then said
+to look at the connectors, and nothing said which browser held which login.
+
 ## Installing
 Once per machine, from any project that has the playbook, naming each
 account (`default` is `~/.claude`):

@@ -130,9 +130,10 @@ prompt, the same one task, the same checks after.
   carries on its uncommitted diff. The work is thrown away only when the
   diff is unusable, and the report says why. Two children never write
   the same task at once.
-- **What a headless child does not get:** Claude in Chrome. A browser
-  served as an MCP server (README → Companion tools) does reach it, one
-  session at a time. A check in the owner's real browser is the owner's.
+- **Claude in Chrome** reaches a headless child only with `--chrome`
+  (`account-label.md`). A browser served as an MCP server (README →
+  Companion tools) does too, one session at a time. A check in the
+  owner's real browser is the owner's.
 - **Talking to one** (the skill's talk mode): the parent reads what the
   child is doing before it writes, and sends only what changes the
   child's course, never a new task. A message is not an approval: a push,
